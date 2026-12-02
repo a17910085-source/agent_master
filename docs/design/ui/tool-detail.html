@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>工具详情 · 辰光 Agent 平台</title>
+<link rel="stylesheet" href="assets/theme.css">
+<style>
+  .console {
+    background: var(--brand-deep);
+    color: #d7e2ea;
+    font-family: var(--font-code);
+    font-size: 12px;
+    line-height: 1.8;
+    border-radius: 2px;
+    padding: 12px 14px;
+    min-height: 150px;
+    overflow: auto;
+    white-space: pre-wrap;
+    margin: 0;
+  }
+  .console .k { color: #9fd8cc; }
+  .console .s { color: #e3c48f; }
+</style>
+</head>
+<body data-page="tools" data-perm="tool:list" data-title="工具详情" data-scope="own">
+<div class="app">
+  <nav class="rail" id="rail" aria-label="全局导航"></nav>
+  <aside class="menu" id="sidebar" aria-label="模块导航"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+      <div class="page">
+        <a class="back-link" href="tools.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+          工具管理
+        </a>
+
+        <div class="page-head detail-head">
+          <div>
+            <div class="title-row">
+              <h1 id="toolName">CRM 客户查询</h1>
+              <span class="tag tag-blue no-dot" id="typeTag">HTTP API</span>
+              <span class="tag tag-jade">启用</span>
+            </div>
+            <p class="subtitle" id="toolDesc">按客户编号或手机号查询 CRM 中的客户档案与订单。</p>
+            <div class="meta-line mt-8">
+              <span class="m">创建人 李岩</span>
+              <span class="m">更新于 2026-11-28</span>
+              <span class="m">归属校验：data_scope = own</span>
+            </div>
+          </div>
+          <div class="page-actions">
+            <button class="btn" data-toast="工具测试请求已发送（演示）" data-perm="tool:test">测试工具</button>
+            <button class="btn" data-toast="编辑工具配置（演示）" data-perm="tool:update">编辑</button>
+            <button class="btn btn-danger" data-demo-action data-title="停用工具" data-body="停用后引用该工具的 Agent 在调用时会收到工具不可用错误。" data-ok-text="停用" data-danger="true" data-done="已停用（演示）" data-perm="tool:update">停用</button>
+          </div>
+        </div>
+
+        <section class="stats">
+          <div class="stat"><div class="label">7 日调用</div><div class="value"><span data-count="6840">6,840</span></div><div class="delta delta-up">较上周 +14.2%</div></div>
+          <div class="stat"><div class="label">成功率</div><div class="value"><span data-count="97.4">97.4</span><small>%</small></div><div class="delta">失败 178 次</div></div>
+          <div class="stat"><div class="label">平均延迟</div><div class="value"><span data-count="460">460</span><small>ms</small></div><div class="delta">P95 1.2s</div></div>
+          <div class="stat"><div class="label">关联 Agent</div><div class="value"><span data-count="2">2</span><small>个</small></div><div class="delta">销售线索评分、合同审阅助手</div></div>
+        </section>
+
+        <div class="grid grid-2-1 mt-16">
+          <div class="stack" style="gap:14px">
+            <section class="panel">
+              <div class="panel-head"><h3>调用测试</h3><span class="sub">不会产生计费</span></div>
+              <div class="panel-body">
+                <div class="form-grid" style="grid-template-columns:96px minmax(0,1fr)">
+                  <label class="f-label" for="paramCustomer">customer_id</label>
+                  <input class="input" id="paramCustomer" value="C-10293" style="max-width:240px">
+                  <span class="f-label">include_orders</span>
+                  <label class="row gap-8 fs-12"><button class="switch" role="switch" aria-checked="true" aria-label="include_orders"></button> 返回最近订单</label>
+                  <span class="f-label">请求体</span>
+                  <div>
+                    <textarea class="textarea" id="reqBody" rows="5">{
+  "customer_id": "C-10293",
+  "include_orders": true
+}</textarea>
+                  </div>
+                  <span class="f-label">响应</span>
+                  <pre class="console" id="respBox">{
+  <span class="k">"customer_id"</span>: <span class="s">"C-10293"</span>,
+  <span class="k">"name"</span>: <span class="s">"杭州某科技有限公司"</span>,
+  <span class="k">"level"</span>: <span class="s">"A"</span>,
+  <span class="k">"owner"</span>: <span class="s">"李岩"</span>
+}</pre>
+                </div>
+                <div class="row gap-8 mt-12" style="justify-content:flex-end">
+                  <span class="fs-12 faint" id="testMeta">上次测试 09:41 · 380 ms · 200 OK</span>
+                  <button class="btn btn-primary btn-sm" id="runTest">运行测试</button>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-head"><h3>最近调用</h3><span class="sub">按工具归属过滤</span></div>
+              <div class="panel-body tight">
+                <table class="table table-compact">
+                  <thead><tr><th>请求</th><th>Agent</th><th>状态</th><th class="t-right">耗时</th><th class="t-right">时间</th></tr></thead>
+                  <tbody>
+                    <tr><td class="code">call_2f81</td><td class="fs-12">销售线索评分</td><td><span class="tag tag-jade">成功</span></td><td class="t-right num">412 ms</td><td class="t-right fs-12 faint">10:02</td></tr>
+                    <tr><td class="code">call_2f7c</td><td class="fs-12">销售线索评分</td><td><span class="tag tag-jade">成功</span></td><td class="t-right num">388 ms</td><td class="t-right fs-12 faint">09:58</td></tr>
+                    <tr><td class="code">call_2f76</td><td class="fs-12">合同审阅助手</td><td><span class="tag tag-amber">超时</span></td><td class="t-right num">3.0s</td><td class="t-right fs-12 faint">09:51</td></tr>
+                    <tr><td class="code">call_2f70</td><td class="fs-12">销售线索评分</td><td><span class="tag tag-jade">成功</span></td><td class="t-right num">520 ms</td><td class="t-right fs-12 faint">09:44</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+
+          <aside class="stack" style="gap:14px">
+            <section class="panel">
+              <div class="panel-head"><h3>请求配置</h3></div>
+              <div class="panel-body">
+                <dl class="kv">
+                  <dt>方法</dt><dd><span class="code">POST</span></dd>
+                  <dt>地址</dt><dd style="overflow:hidden"><span class="code" style="display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom">https://crm.internal/api/customers/get</span></dd>
+                  <dt>鉴权</dt><dd>Bearer Token（已加密存储）</dd>
+                  <dt>超时</dt><dd class="num">10s</dd>
+                  <dt>重试</dt><dd>失败重试 1 次</dd>
+                </dl>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-head"><h3>参数定义</h3></div>
+              <div class="panel-body tight">
+                <table class="table table-compact">
+                  <thead><tr><th>参数</th><th>类型</th><th class="t-center">必填</th></tr></thead>
+                  <tbody>
+                    <tr><td><span class="code">customer_id</span><div class="cell-sub">客户编号</div></td><td class="fs-12">string</td><td class="t-center"><span class="tag tag-jade no-dot">是</span></td></tr>
+                    <tr><td><span class="code">include_orders</span><div class="cell-sub">是否返回订单</div></td><td class="fs-12">boolean</td><td class="t-center"><span class="tag tag-slate no-dot">否</span></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <div class="notice">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.2"/></svg>
+              <span>自建工具按 <b>created_by</b> 做归属校验；内置工具不做归属校验，仅管理员可维护。</span>
+            </div>
+          </aside>
+        </div>
+
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  var id = parseInt(CGx.param('id', '4'), 10);
+  var tool = CG.tools.filter(function (t) { return t.id === id; })[0] || CG.tools[3];
+  document.getElementById('toolName').textContent = tool.name;
+  document.getElementById('toolDesc').textContent = tool.desc;
+  var label = { builtin: '内置', http_api: 'HTTP API', custom_function: '自定义函数' }[tool.type];
+  var tag = document.getElementById('typeTag');
+  tag.textContent = label;
+  tag.className = 'tag no-dot ' + (tool.type === 'builtin' ? 'tag-slate' : tool.type === 'http_api' ? 'tag-blue' : 'tag-violet');
+
+  document.querySelectorAll('.switch').forEach(function (s) {
+    s.addEventListener('click', function () { s.setAttribute('aria-checked', s.getAttribute('aria-checked') === 'true' ? 'false' : 'true'); });
+  });
+
+  document.getElementById('runTest').addEventListener('click', function () {
+    var box = document.getElementById('respBox');
+    box.textContent = '正在请求…';
+    setTimeout(function () {
+      box.innerHTML = '{\n  <span class="k">"customer_id"</span>: <span class="s">"C-10293"</span>,\n  <span class="k">"name"</span>: <span class="s">"杭州某科技有限公司"</span>,\n  <span class="k">"level"</span>: <span class="s">"A"</span>,\n  <span class="k">"owner"</span>: <span class="s">"李岩"</span>,\n  <span class="k">"orders"</span>: [\n    { <span class="k">"id"</span>: <span class="s">"SO-88213"</span>, <span class="k">"amount"</span>: 128000, <span class="k">"status"</span>: <span class="s">"已回款"</span> }\n  ]\n}';
+      document.getElementById('testMeta').textContent = '刚刚 · ' + (360 + Math.round(Math.random() * 80)) + ' ms · 200 OK';
+      CGx.toast('测试成功，返回 200 OK（演示）');
+    }, 600);
+  });
+})();
+</script>
+</body>
+</html>

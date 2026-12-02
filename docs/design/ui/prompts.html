@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prompt 管理 · 辰光 Agent 平台</title>
+<link rel="stylesheet" href="assets/theme.css">
+</head>
+<body data-page="prompts" data-perm="prompt:list" data-title="Prompt 管理" data-scope="own">
+<div class="app">
+  <nav class="rail" id="rail" aria-label="全局导航"></nav>
+  <aside class="menu" id="sidebar" aria-label="模块导航"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+      <div class="page">
+
+        <div class="page-head">
+          <div>
+            <h1>Prompt 管理</h1>
+            <p class="subtitle">用模板管理可复用的提示词，支持变量、版本快照与发布回滚。引用数来自近期 Agent 调用。</p>
+          </div>
+          <div class="page-actions">
+            <button class="btn" data-toast="已导出全部 Prompt（演示）">导出</button>
+            <a class="btn btn-primary" href="prompt-create.html" data-perm="prompt:create">新建 Prompt</a>
+          </div>
+        </div>
+
+        <div class="filters">
+          <label class="field with-icon field-search">
+            <span class="sr-only">搜索 Prompt</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+            <input type="search" placeholder="搜索名称、描述或标签" data-filter-table="#promptTable">
+          </label>
+          <div class="chip-row" role="group" aria-label="按分类筛选">
+            <button class="chip is-on" data-chip-filter="#promptTable" data-value="">全部 <span class="n">10</span></button>
+            <button class="chip" data-chip-filter="#promptTable" data-value="客服">客服 <span class="n">4</span></button>
+            <button class="chip" data-chip-filter="#promptTable" data-value="法务">法务 <span class="n">1</span></button>
+            <button class="chip" data-chip-filter="#promptTable" data-value="营销">营销 <span class="n">2</span></button>
+            <button class="chip" data-chip-filter="#promptTable" data-value="效率">效率 <span class="n">1</span></button>
+            <button class="chip" data-chip-filter="#promptTable" data-value="HR">HR <span class="n">1</span></button>
+            <button class="chip" data-chip-filter="#promptTable" data-value="研发">研发 <span class="n">1</span></button>
+          </div>
+          <div class="spacer"></div>
+          <label class="field select" style="width:auto">
+            <span class="sr-only">按状态筛选</span>
+            <select aria-label="按状态筛选"><option>全部状态</option><option>已发布</option><option>草稿</option></select>
+          </label>
+        </div>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h3>Prompt 模板 <span class="sub">共 10 个 · 8 个已发布</span></h3>
+            <span class="fs-12 faint">数据范围：<b style="color:var(--ink);font-weight:500" id="scopeText">全部</b></span>
+          </div>
+          <div class="panel-body tight">
+            <div class="table-wrap">
+              <table class="table" id="promptTable">
+                <thead>
+                  <tr><th>名称</th><th>分类</th><th>版本</th><th>状态</th><th class="t-right">变量</th><th class="t-right">近 30 天引用</th><th>创建人</th><th>更新时间</th><th class="t-right">操作</th></tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="panel-foot">
+            <span>显示 1–10 条，共 10 条</span>
+            <div class="pagination"><button class="pg" disabled>‹</button><button class="pg is-on">1</button><button class="pg" disabled>›</button></div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  document.querySelector('#promptTable tbody').innerHTML = CG.prompts.map(function (p) {
+    var status = p.status === 'published' ? '<span class="tag tag-jade">已发布</span>' : '<span class="tag tag-slate no-dot">草稿</span>';
+    var catClass = { '客服': 'tag-blue', '法务': 'tag-amber', '营销': 'tag-violet', '效率': 'tag-slate', 'HR': 'tag-slate', '研发': 'tag-slate' }[p.category] || 'tag-slate';
+    return '<tr data-status="' + p.category + '" data-href="' + CGx.withView('prompt-create.html?id=' + p.id) + '">' +
+      '<td><div class="cell-main">' + CGx.esc(p.name) + '</div><div class="cell-sub ellipsis" style="max-width:300px">' + CGx.esc(p.desc) + '</div></td>' +
+      '<td><span class="tag ' + catClass + ' no-dot">' + p.category + '</span></td>' +
+      '<td class="fs-12 muted num">' + p.version + '</td>' +
+      '<td>' + status + '</td>' +
+      '<td class="t-right num">' + p.vars + '</td>' +
+      '<td class="t-right num">' + CGx.fmtNum(p.usage) + '</td>' +
+      '<td class="fs-12 muted">' + CGx.esc(p.owner) + '</td>' +
+      '<td class="fs-12 faint nowrap">' + p.updated + '</td>' +
+      '<td class="t-right"><div class="row-actions always">' +
+      '<a class="btn btn-sm" href="' + CGx.withView('prompt-versions.html?id=' + p.id) + '">版本</a>' +
+      '<button class="btn btn-sm" data-toast="测试接口待建（P1）" data-perm="prompt:test">测试</button>' +
+      '<button class="btn btn-sm" data-toast="编辑 Prompt（演示）" data-perm="prompt:update">编辑</button>' +
+      '</div></td></tr>';
+  }).join('');
+
+  var u = CGx.currentUser();
+  document.getElementById('scopeText').textContent = u.dataScope === 'all' ? '全部（管理员）' : u.dataScope === 'own' ? '仅本人创建' : '无';
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>检索测试 · 产品手册知识库</title>
+<link rel="stylesheet" href="assets/theme.css">
+<style>
+  .result {
+    padding: 13px 16px;
+    border-bottom: 1px solid var(--line);
+    transition: background var(--dur);
+  }
+  .result:last-child { border-bottom: 0; }
+  .result:hover { background: var(--surface-2); }
+  .result .r-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .result .r-doc { font-size: 12px; color: var(--ink-soft); }
+  .result .r-text { font-size: 13px; color: var(--ink); line-height: 1.75; margin-top: 5px; }
+  .result .r-text em { background: var(--amber-wash); font-style: normal; color: var(--amber-ink); padding: 0 2px; }
+  .score {
+    font-family: var(--font-code);
+    font-size: 11px;
+    padding: 1px 6px;
+    border-radius: 2px;
+    background: var(--jade-wash);
+    color: var(--jade-ink);
+    border: 1px solid var(--jade-line);
+  }
+</style>
+</head>
+<body data-page="knowledge" data-perm="knowledge:retrieval-test" data-title="检索测试" data-scope="own">
+<div class="app">
+  <nav class="rail" id="rail" aria-label="全局导航"></nav>
+  <aside class="menu" id="sidebar" aria-label="模块导航"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+      <div class="page">
+        <a class="back-link" href="knowledge-detail.html?id=1">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+          产品手册知识库
+        </a>
+
+        <div class="page-head">
+          <div>
+            <h1>检索测试</h1>
+            <p class="subtitle">用真实查询验证召回效果。测试结果只用于调试，不写入对话日志，也不计入用量。</p>
+          </div>
+          <div class="page-actions">
+            <span class="fs-12 faint">需要 <span class="code">knowledge:retrieval-test</span></span>
+            <a class="btn" href="knowledge-documents.html?id=1">管理文档</a>
+          </div>
+        </div>
+
+        <div class="grid grid-2-1">
+          <section class="panel">
+            <div class="panel-head"><h3>查询</h3><span class="sub">中文或英文均可</span></div>
+            <div class="panel-body">
+              <textarea class="textarea" id="query" rows="3" style="font-family:var(--font-ui);font-size:14px">私有化部署时，知识库文档会保存在哪里？</textarea>
+              <div class="row gap-8 wrap mt-12">
+                <label class="field select" style="width:auto"><span class="sr-only">检索模式</span><select id="mode" aria-label="检索模式"><option>混合检索</option><option>向量检索</option><option>关键词检索</option></select></label>
+                <label class="field"><span class="sr-only">Top K</span><input id="topk" value="4" style="width:76px" aria-label="Top K" title="Top K"></label>
+                <label class="field"><span class="sr-only">阈值</span><input id="threshold" value="0.68" style="width:86px" aria-label="阈值" title="相似度阈值"></label>
+                <label class="row gap-4 fs-12" style="margin-left:4px">重排序 <button class="switch" role="switch" aria-checked="true" aria-label="重排序"></button></label>
+                <div class="spacer" style="flex:1"></div>
+                <button class="btn btn-primary" id="runBtn">开始检索</button>
+              </div>
+            </div>
+            <div class="panel-head" style="border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+              <h3>命中结果 <span class="sub" id="resultMeta">4 段 · 耗时 182 ms</span></h3>
+              <span class="fs-12 faint">按相似度排序</span>
+            </div>
+            <div id="results" class="panel-body tight"></div>
+          </section>
+
+          <aside class="stack" style="gap:14px">
+            <section class="panel">
+              <div class="panel-head"><h3>当前配置</h3><a class="link" href="knowledge-detail.html?id=1">修改</a></div>
+              <div class="panel-body">
+                <dl class="kv">
+                  <dt>Embedding</dt><dd><span class="code">bge-m3</span></dd>
+                  <dt>检索模式</dt><dd>混合检索</dd>
+                  <dt>默认 Top K</dt><dd class="num">4</dd>
+                  <dt>相似度阈值</dt><dd class="num">0.68</dd>
+                  <dt>重排序</dt><dd>开启</dd>
+                  <dt>知识库状态</dt><dd><span class="tag tag-jade">就绪</span></dd>
+                </dl>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-head"><h3>召回质量</h3><span class="sub">近 7 天</span></div>
+              <div class="panel-body">
+                <div class="stack">
+                  <div class="between fs-13"><span>命中率</span><b class="num">86.4%</b></div>
+                  <div class="between fs-13"><span>平均最高分</span><b class="num">0.83</b></div>
+                  <div class="between fs-13"><span>无结果占比</span><b class="num">4.1%</b></div>
+                </div>
+                <div class="notice mt-16">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.2"/></svg>
+                  <span>若阈值过高导致召回不足，可在详情页下调阈值或调整分段大小。</span>
+                </div>
+              </div>
+            </section>
+          </aside>
+        </div>
+
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  document.querySelectorAll('.switch').forEach(function (s) {
+    s.addEventListener('click', function () { s.setAttribute('aria-checked', s.getAttribute('aria-checked') === 'true' ? 'false' : 'true'); });
+  });
+
+  function render(results) {
+    document.getElementById('results').innerHTML = results.map(function (r) {
+      return '<div class="result">' +
+        '<div class="r-head"><span class="score">' + r.score.toFixed(3) + '</span>' +
+        '<span class="r-doc">' + CGx.esc(r.doc) + '</span>' +
+        '<a class="link" style="margin-left:auto;font-size:12px" href="' + CGx.withView('knowledge-segments.html?id=1') + '">查看分段</a></div>' +
+        '<div class="r-text">' + CGx.esc(r.content) + '</div>' +
+        '<div class="row mt-8" style="gap:8px"><div class="score-bar" style="width:120px;height:4px;background:var(--surface-3);border-radius:2px;overflow:hidden"><i style="display:block;height:100%;width:' + (r.score * 100) + '%;background:var(--series-3)"></i></div>' +
+        '<span class="fs-12 faint">相似度 ' + (r.score * 100).toFixed(1) + '%</span></div>' +
+        '</div>';
+    }).join('');
+  }
+  render(CG.retrievalResults);
+
+  var btn = document.getElementById('runBtn');
+  btn.addEventListener('click', function () {
+    var q = document.getElementById('query').value.trim();
+    if (!q) { CGx.toast('请输入查询内容', 'warn'); return; }
+    btn.disabled = true;
+    btn.textContent = '检索中…';
+    setTimeout(function () {
+      var jitter = [0, 0.008, -0.006, 0.004];
+      var results = CG.retrievalResults.map(function (r, i) {
+        return { score: r.score + jitter[i], doc: r.doc, content: r.content };
+      }).sort(function (a, b) { return b.score - a.score; });
+      render(results);
+      document.getElementById('resultMeta').textContent = results.length + ' 段 · 耗时 ' + (160 + Math.round(Math.random() * 40)) + ' ms';
+      btn.disabled = false;
+      btn.textContent = '开始检索';
+      CGx.toast('检索完成（演示）');
+    }, 550);
+  });
+})();
+</script>
+</body>
+</html>

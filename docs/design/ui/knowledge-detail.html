@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>产品手册知识库 · 辰光 Agent 平台</title>
+<link rel="stylesheet" href="assets/theme.css">
+</head>
+<body data-page="knowledge" data-perm="knowledge:list" data-title="知识库详情" data-scope="own">
+<div class="app">
+  <nav class="rail" id="rail" aria-label="全局导航"></nav>
+  <aside class="menu" id="sidebar" aria-label="模块导航"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+      <div class="page">
+        <a class="back-link" href="knowledge.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+          知识库
+        </a>
+
+        <div class="page-head detail-head">
+          <div>
+            <div class="title-row">
+              <h1>产品手册知识库</h1>
+              <span class="tag tag-jade">就绪</span>
+            </div>
+            <p class="subtitle">产品功能、部署、计费与常见问题的官方说明文档，供智能客服与内部问答使用。</p>
+            <div class="meta-line mt-8">
+              <span class="m">bge-m3 · 1024 维</span>
+              <span class="m">分段 512 / 64</span>
+              <span class="m">创建人 陈曦</span>
+              <span class="m">更新于 2026-11-30 18:20</span>
+            </div>
+          </div>
+          <div class="page-actions">
+            <a class="btn" href="knowledge-documents.html?id=1" data-perm="knowledge:upload">上传文档</a>
+            <a class="btn" href="knowledge-test.html?id=1" data-perm="knowledge:retrieval-test">检索测试</a>
+            <button class="btn" data-toast="重建索引接口待建（P1）" data-perm="knowledge:reindex">重建索引</button>
+            <button class="btn btn-danger" data-demo-action data-title="删除知识库" data-body="删除后 128 份文档与 2,840 个分段将一并移除，且不可恢复。" data-ok-text="删除" data-danger="true" data-done="删除请求已提交（演示）" data-perm="knowledge:delete">删除</button>
+          </div>
+        </div>
+
+        <div class="tabs" role="tablist">
+          <button class="is-active" data-panel="overview">概览</button>
+          <button data-panel="config">配置</button>
+          <a href="knowledge-documents.html?id=1">文档 <span class="badge">128</span></a>
+          <a href="knowledge-segments.html?id=1">分段</a>
+          <a href="knowledge-test.html?id=1">检索测试</a>
+        </div>
+
+        <div data-tab-panel="overview">
+          <section class="stats">
+            <div class="stat">
+              <div class="label">文档</div>
+              <div class="value"><span data-count="128">128</span><small>份</small></div>
+              <div class="delta">4 份处理中 · 2 份失败</div>
+            </div>
+            <div class="stat">
+              <div class="label">分段</div>
+              <div class="value"><span data-count="2840">2,840</span></div>
+              <div class="delta">平均 22.2 段 / 文档</div>
+            </div>
+            <div class="stat">
+              <div class="label">存储占用</div>
+              <div class="value"><span data-count="246">246</span><small>MB</small></div>
+              <div class="delta">MinIO 原文件 + 分段文本</div>
+            </div>
+            <div class="stat">
+              <div class="label">近 7 天检索</div>
+              <div class="value"><span data-count="42311">42,311</span></div>
+              <div class="delta delta-up">命中率 86.4%</div>
+            </div>
+          </section>
+
+          <div class="grid grid-2-1 mt-16">
+            <section class="panel">
+              <div class="panel-head"><h3>最近文档</h3><a class="link" href="knowledge-documents.html?id=1">全部文档</a></div>
+              <div class="panel-body tight">
+                <table class="table table-compact">
+                  <thead><tr><th>文件</th><th>状态</th><th class="t-right">分段</th><th class="t-right">上传时间</th></tr></thead>
+                  <tbody>
+                    <tr><td><div class="cell-main">产品概览.pdf</div><div class="cell-sub">PDF · 4.2 MB</div></td><td><span class="tag tag-jade">已就绪</span></td><td class="t-right num">128</td><td class="t-right fs-12 faint">11-30 18:20</td></tr>
+                    <tr><td><div class="cell-main">部署指南_v3.docx</div><div class="cell-sub">DOCX · 1.8 MB</div></td><td><span class="tag tag-jade">已就绪</span></td><td class="t-right num">86</td><td class="t-right fs-12 faint">11-30 17:02</td></tr>
+                    <tr><td><div class="cell-main">API 参考手册.md</div><div class="cell-sub">MD · 640 KB</div></td><td><span class="tag tag-jade">已就绪</span></td><td class="t-right num">214</td><td class="t-right fs-12 faint">11-29 14:35</td></tr>
+                    <tr><td><div class="cell-main">常见问题.xlsx</div><div class="cell-sub">XLSX · 220 KB</div></td><td><span class="tag tag-blue">解析中</span></td><td class="t-right num">—</td><td class="t-right fs-12 faint">11-29 11:10</td></tr>
+                    <tr><td><div class="cell-main">版本发布说明.pdf</div><div class="cell-sub">PDF · 980 KB</div></td><td><span class="tag tag-ember">失败</span></td><td class="t-right num">—</td><td class="t-right fs-12 faint">11-28 16:48</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <div class="stack">
+              <section class="panel">
+                <div class="panel-head"><h3>配置摘要</h3><button class="btn btn-sm" data-panel="config" onclick="document.querySelector('[data-panel=config]').click()">修改</button></div>
+                <div class="panel-body">
+                  <dl class="kv">
+                    <dt>Embedding</dt><dd><span class="code">bge-m3</span></dd>
+                    <dt>块大小</dt><dd class="num">512 字符</dd>
+                    <dt>重叠</dt><dd class="num">64 字符</dd>
+                    <dt>检索模式</dt><dd>混合检索</dd>
+                    <dt>Top K / 阈值</dt><dd class="num">4 / 0.68</dd>
+                    <dt>重排序</dt><dd>开启</dd>
+                  </dl>
+                </div>
+              </section>
+
+              <section class="panel">
+                <div class="panel-head"><h3>处理队列</h3><span class="sub">实时</span></div>
+                <div class="panel-body stack-6 fs-13">
+                  <div class="between"><span>常见问题.xlsx</span><span class="tag tag-blue">解析中</span></div>
+                  <div class="between"><span>版本发布说明.pdf</span><span class="tag tag-ember">失败</span></div>
+                  <div class="between"><span>接入流程图.png</span><span class="tag tag-ember">失败</span></div>
+                  <a class="link mt-8" href="knowledge-documents.html?id=1">前往文档页重试</a>
+                </div>
+              </section>
+            </div>
+          </div>
+        </div>
+
+        <div data-tab-panel="config" style="display:none">
+          <section class="panel">
+            <div class="panel-head"><h3>分段与检索配置</h3><span class="sub">保存只影响后续处理的文档</span></div>
+            <div class="panel-body">
+              <div class="form-grid" style="max-width:720px">
+                <label class="f-label" for="cfgSize">块大小</label>
+                <div class="f-control"><input class="input" id="cfgSize" value="512" style="max-width:140px"></div>
+                <label class="f-label" for="cfgOverlap">重叠长度</label>
+                <div class="f-control"><input class="input" id="cfgOverlap" value="64" style="max-width:140px"></div>
+                <label class="f-label" for="cfgMode">检索模式</label>
+                <div class="f-control">
+                  <select class="select" id="cfgMode" style="max-width:240px"><option>混合检索</option><option>向量检索</option><option>关键词检索</option></select>
+                </div>
+                <label class="f-label" for="cfgTopk">Top K / 阈值</label>
+                <div class="f-control row gap-8">
+                  <input class="input" id="cfgTopk" value="4" style="width:90px">
+                  <input class="input" value="0.68" style="width:90px">
+                </div>
+                <span class="f-label">重排序</span>
+                <div class="f-control row gap-8">
+                  <button class="switch" role="switch" aria-checked="true" aria-label="重排序"></button>
+                  <span class="fs-12 faint">交叉编码重排，约增加 80ms</span>
+                </div>
+              </div>
+            </div>
+            <div class="panel-foot">
+              <span>修改配置需要 <span class="code">knowledge:update</span></span>
+              <div class="row gap-8">
+                <a class="btn" href="knowledge.html">取消</a>
+                <button class="btn btn-primary" data-toast="配置已保存（演示）" data-perm="knowledge:update">保存配置</button>
+              </div>
+            </div>
+          </section>
+        </div>
+
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  document.querySelectorAll('.switch').forEach(function (s) {
+    s.addEventListener('click', function () { s.setAttribute('aria-checked', s.getAttribute('aria-checked') === 'true' ? 'false' : 'true'); });
+  });
+})();
+</script>
+</body>
+</html>

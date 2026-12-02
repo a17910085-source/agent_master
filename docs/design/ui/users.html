@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>用户管理 · 辰光 Agent 平台</title>
+<link rel="stylesheet" href="assets/theme.css">
+</head>
+<body data-page="users" data-perm="user:list" data-title="用户管理">
+<div class="app">
+  <nav class="rail" id="rail" aria-label="全局导航"></nav>
+  <aside class="menu" id="sidebar" aria-label="模块导航"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+      <div class="page">
+
+        <div class="page-head">
+          <div>
+            <h1>用户管理</h1>
+            <p class="subtitle">创建账号、分配角色、启用或禁用。超管账号仅超管可操作；不能删除或禁用自己。</p>
+          </div>
+          <div class="page-actions">
+            <button class="btn" data-toast="已导出用户列表（演示）">导出</button>
+            <button class="btn btn-primary" data-modal="#createUserModal" data-perm="user:create">创建用户</button>
+          </div>
+        </div>
+
+        <div class="filters">
+          <label class="field with-icon field-search">
+            <span class="sr-only">搜索用户</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+            <input type="search" placeholder="搜索姓名、账号或邮箱" data-filter-table="#userTable">
+          </label>
+          <div class="chip-row">
+            <button class="chip is-on" data-chip-filter="#userTable" data-value="">全部 <span class="n">10</span></button>
+            <button class="chip" data-chip-filter="#userTable" data-value="active">启用 <span class="n">8</span></button>
+            <button class="chip" data-chip-filter="#userTable" data-value="disabled">禁用 <span class="n">2</span></button>
+          </div>
+          <div class="spacer"></div>
+          <label class="field select" style="width:auto">
+            <span class="sr-only">按角色筛选</span>
+            <select aria-label="按角色筛选"><option>全部角色</option><option>管理员</option><option>运营人员</option><option>审计员</option><option>访客</option><option>无角色</option></select>
+          </label>
+        </div>
+
+        <section class="panel">
+          <div class="panel-head"><h3>全部用户 <span class="sub">共 10 人</span></h3><span class="fs-12 faint">最近登录来自会话记录</span></div>
+          <div class="panel-body tight">
+            <div class="table-wrap">
+              <table class="table" id="userTable">
+                <thead>
+                  <tr><th>用户</th><th>邮箱</th><th>角色</th><th>状态</th><th>最近登录</th><th>创建时间</th><th class="t-right">操作</th></tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="panel-foot">
+            <span>显示 1–10 条，共 10 条</span>
+            <div class="pagination"><button class="pg" disabled>‹</button><button class="pg is-on">1</button><button class="pg" disabled>›</button></div>
+          </div>
+        </section>
+
+        <!-- 创建用户 -->
+        <div class="modal-mask" id="createUserModal">
+          <div class="modal" role="dialog" aria-modal="true" aria-label="创建用户">
+            <div class="modal-head">
+              <h3>创建用户</h3>
+              <button class="icon-btn" data-close aria-label="关闭"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" width="17" height="17"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+            </div>
+            <div class="modal-body">
+              <div class="form-grid" style="grid-template-columns:82px minmax(0,1fr);gap:12px 14px">
+                <label class="f-label" style="text-align:left;padding-top:6px">用户名</label>
+                <input class="input" placeholder="例如 zhaolei" aria-label="用户名">
+                <label class="f-label" style="text-align:left;padding-top:6px">姓名</label>
+                <input class="input" placeholder="用户姓名" aria-label="姓名">
+                <label class="f-label" style="text-align:left;padding-top:6px">初始密码</label>
+                <input class="input" type="password" value="Chenguang@2026" aria-label="初始密码">
+                <label class="f-label" style="text-align:left;padding-top:6px">角色</label>
+                <div class="check-list" style="grid-template-columns:1fr">
+                  <label class="check"><input type="checkbox"><span>运营人员<span class="c-desc">数据范围：仅本人</span></span></label>
+                  <label class="check"><input type="checkbox"><span>访客<span class="c-desc">数据范围：仅本人 · 只读</span></span></label>
+                </div>
+              </div>
+              <div class="notice mt-12">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.2"/></svg>
+                <span>不分配角色时，用户只能访问个人中心与设置，业务接口返回 403。</span>
+              </div>
+            </div>
+            <div class="modal-foot">
+              <button class="btn" data-close>取消</button>
+              <button class="btn btn-primary" data-close data-toast="用户已创建（演示）">创建</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 分配角色 -->
+        <div class="modal-mask" id="roleModal">
+          <div class="modal" role="dialog" aria-modal="true" aria-label="分配角色">
+            <div class="modal-head">
+              <h3>分配角色 <span class="fs-12 faint" id="roleUser">李岩</span></h3>
+              <button class="icon-btn" data-close aria-label="关闭"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" width="17" height="17"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+            </div>
+            <div class="modal-body">
+              <div class="stack-6" id="roleOptions"></div>
+              <div class="notice amber mt-12">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 4 2.5 20h19L12 4Z"/><path d="M12 10v4M12 17.2v.2"/></svg>
+                <span>非超管分配角色时，候选角色的权限与数据范围不能超出自身，且不得分配内置系统角色。</span>
+              </div>
+            </div>
+            <div class="modal-foot">
+              <button class="btn" data-close>取消</button>
+              <button class="btn btn-primary" data-close data-toast="角色已更新，下一次请求即生效（演示）">保存</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 重置密码 -->
+        <div class="modal-mask" id="resetModal">
+          <div class="modal" role="dialog" aria-modal="true" aria-label="重置密码">
+            <div class="modal-head">
+              <h3>重置密码 <span class="fs-12 faint" id="resetUser">李岩</span></h3>
+              <button class="icon-btn" data-close aria-label="关闭"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" width="17" height="17"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+            </div>
+            <div class="modal-body">
+              <label class="fs-12 muted">新密码</label>
+              <input class="input mt-8" type="password" value="Chenguang@2026" aria-label="新密码">
+              <div class="notice amber mt-12">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 4 2.5 20h19L12 4Z"/><path d="M12 10v4M12 17.2v.2"/></svg>
+                <span>重置后该用户此前签发的 token 立即失效（token_version +1），需要重新登录。</span>
+              </div>
+            </div>
+            <div class="modal-foot">
+              <button class="btn" data-close>取消</button>
+              <button class="btn btn-primary" data-close data-toast="密码已重置，旧 token 已失效（演示）">确认重置</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  var me = CGx.currentUser();
+
+  document.querySelector('#userTable tbody').innerHTML = CG.users.map(function (u) {
+    var roleTags = u.roles.length
+      ? u.roles.map(function (r) { return '<span class="tag ' + (r === '管理员' ? 'tag-amber' : r === '运营人员' ? 'tag-blue' : 'tag-slate') + ' no-dot">' + r + '</span>'; }).join(' ')
+      : '<span class="tag tag-slate no-dot" style="color:var(--ember);border-color:#eec9c6;background:var(--ember-wash)">无角色</span>';
+    var isSelf = u.username === me.username;
+    var actions = '<div class="row-actions always">' +
+      '<button class="btn btn-sm" data-assign="' + u.id + '" data-perm="user:assign-role" ' + (u.superuser && !me.isSuperuser ? 'disabled title="仅超管可操作超管账号"' : '') + '>角色</button>' +
+      '<button class="btn btn-sm" data-reset="' + u.id + '" data-perm="user:reset-password" ' + (u.superuser && !me.isSuperuser ? 'disabled' : '') + '>重置密码</button>' +
+      '<button class="btn btn-sm" data-toggle="' + u.id + '" data-perm="user:update" ' + (isSelf ? 'disabled title="不能禁用自己"' : '') + '>' + (u.active ? '禁用' : '启用') + '</button>' +
+      '<button class="btn btn-sm" style="color:var(--ember)" data-del="' + u.id + '" data-perm="user:delete" ' + (isSelf ? 'disabled title="不能删除自己"' : '') + '>删除</button>' +
+      '</div>';
+    return '<tr data-status="' + (u.active ? 'active' : 'disabled') + '">' +
+      '<td><div class="entity"><span class="avatar" style="width:30px;height:30px;font-size:12px;background:' + (u.superuser ? 'var(--brand)' : 'var(--surface-3)') + ';color:' + (u.superuser ? '#f0d9b5' : 'var(--ink-soft)') + ';border:1px solid var(--line)">' + CGx.esc(u.name.charAt(0)) + '</span>' +
+      '<div><div class="cell-main">' + CGx.esc(u.name) + (u.superuser ? ' <span class="tag tag-amber no-dot" style="margin-left:4px">超管</span>' : '') + (u.id === me.id ? ' <span class="fs-12 faint">（我）</span>' : '') + '</div>' +
+      '<div class="cell-sub">' + CGx.esc(u.username) + '</div></div></div></td>' +
+      '<td class="fs-12 muted">' + CGx.esc(u.email) + '</td>' +
+      '<td><div class="row gap-4 wrap">' + roleTags + '</div></td>' +
+      '<td>' + (u.active ? '<span class="tag tag-jade">启用</span>' : '<span class="tag tag-slate no-dot">禁用</span>') + '</td>' +
+      '<td class="fs-12 faint nowrap">' + u.last + '</td>' +
+      '<td class="fs-12 faint nowrap">' + u.created + '</td>' +
+      '<td class="t-right">' + actions + '</td></tr>';
+  }).join('');
+
+  document.querySelectorAll('[data-assign]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var u = CG.users.filter(function (x) { return x.id === +b.dataset.assign; })[0];
+      document.getElementById('roleUser').textContent = u.name;
+      document.getElementById('roleOptions').innerHTML = CG.roles.map(function (r) {
+        var checked = u.roles.indexOf(r.name) > -1;
+        return '<label class="check"><input type="checkbox" ' + (checked ? 'checked' : '') + ' ' + (r.system && !me.isSuperuser ? 'disabled' : '') + '>' +
+          '<span>' + CGx.esc(r.name) + '<span class="c-desc">' + (r.system ? '系统内置 · ' : '') + '数据范围 ' + (r.scope === 'all' ? '全部' : r.scope === 'own' ? '仅本人' : '无') + ' · ' + r.users + ' 人引用</span></span></label>';
+      }).join('');
+      document.getElementById('roleModal').classList.add('is-open');
+    });
+  });
+  document.querySelectorAll('[data-reset]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var u = CG.users.filter(function (x) { return x.id === +b.dataset.reset; })[0];
+      document.getElementById('resetUser').textContent = u.name;
+      document.getElementById('resetModal').classList.add('is-open');
+    });
+  });
+  document.querySelectorAll('[data-toggle]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var u = CG.users.filter(function (x) { return x.id === +b.dataset.toggle; })[0];
+      CGx.confirm({
+        title: u.active ? '禁用用户' : '启用用户',
+        body: '确认' + (u.active ? '禁用' : '启用') + '「' + u.name + '」？' + (u.active ? '禁用后其 token 在下一次请求即失效。' : ''),
+        okText: u.active ? '禁用' : '启用',
+        danger: u.active
+      }, function () { CGx.toast('状态已更新（演示）'); });
+    });
+  });
+  document.querySelectorAll('[data-del]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var u = CG.users.filter(function (x) { return x.id === +b.dataset.del; })[0];
+      CGx.confirm({
+        title: '删除用户',
+        body: '「' + u.name + '」拥有 3 个 Agent、2 个知识库，删除后这些资源将成为孤儿资源，仅管理员可见。确认删除？',
+        okText: '删除', danger: true
+      }, function () { CGx.toast('删除请求已提交（演示）'); });
+    });
+  });
+})();
+</script>
+</body>
+</html>

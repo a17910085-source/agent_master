@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>新建知识库 · 辰光 Agent 平台</title>
+<link rel="stylesheet" href="assets/theme.css">
+<style>
+  .upload-zone {
+    border: 1px dashed var(--line-strong);
+    border-radius: var(--radius);
+    background: var(--surface-2);
+    padding: 22px;
+    text-align: center;
+    color: var(--ink-soft);
+    transition: border-color var(--dur), background var(--dur);
+  }
+  .upload-zone:hover { border-color: var(--jade); background: var(--jade-wash); }
+  .upload-zone b { display: block; color: var(--ink); font-weight: 500; margin-bottom: 3px; }
+  .chunk-preview {
+    font-size: 12px; line-height: 1.9; color: var(--ink-soft);
+    background: var(--surface-2); border: 1px solid var(--line);
+    border-radius: 2px; padding: 10px 12px; max-height: 150px; overflow: auto;
+  }
+  .chunk-preview mark { background: var(--jade-wash); color: var(--jade-ink); }
+</style>
+</head>
+<body data-page="knowledge" data-perm="knowledge:create" data-title="新建知识库">
+<div class="app">
+  <nav class="rail" id="rail" aria-label="全局导航"></nav>
+  <aside class="menu" id="sidebar" aria-label="模块导航"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+      <div class="page">
+        <a class="back-link" href="knowledge.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+          返回知识库
+        </a>
+
+        <div class="page-head">
+          <div>
+            <h1>新建知识库</h1>
+            <p class="subtitle">先确定分段与检索策略，创建后再上传文档。策略创建后仍可修改，修改只影响后续处理的文档。</p>
+          </div>
+          <div class="page-actions">
+            <div class="steps">
+              <span class="step is-on"><span class="n">1</span>基本信息</span>
+              <span class="step"><span class="n">2</span>分段策略</span>
+              <span class="step"><span class="n">3</span>检索策略</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-2-1">
+          <div class="stack" style="gap:14px">
+            <section class="panel">
+              <div class="panel-head"><h3>基本信息</h3></div>
+              <div class="panel-body">
+                <div class="form-grid">
+                  <label class="f-label" for="kbname">名称<span class="req">*</span></label>
+                  <div class="f-control">
+                    <input class="input" id="kbname" value="产品手册知识库" placeholder="例如：产品手册知识库">
+                    <div class="f-help">建议按业务域命名，便于 Agent 选择。</div>
+                  </div>
+                  <label class="f-label" for="kbdesc">描述</label>
+                  <div class="f-control">
+                    <textarea class="textarea" id="kbdesc" rows="2" style="font-family:var(--font-ui);font-size:13px">产品功能、部署、计费与常见问题的官方说明文档。</textarea>
+                  </div>
+                  <label class="f-label" for="embed">Embedding 模型</label>
+                  <div class="f-control">
+                    <select class="select" id="embed">
+                      <option>bge-m3 · 本地部署 · 1024 维</option>
+                      <option>text-embedding-3-large · OpenAI · 3072 维</option>
+                      <option>text-embedding-v3 · 阿里云 · 1024 维</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-head"><h3>分段策略</h3><span class="sub">影响检索粒度</span></div>
+              <div class="panel-body">
+                <div class="form-grid">
+                  <label class="f-label" for="chunkSize">块大小</label>
+                  <div class="f-control">
+                    <div class="row gap-8">
+                      <input class="input" id="chunkSize" value="512" style="width:110px">
+                      <span class="fs-12 faint">字符 · 建议 384–800</span>
+                    </div>
+                  </div>
+                  <label class="f-label" for="overlap">重叠长度</label>
+                  <div class="f-control">
+                    <div class="row gap-8">
+                      <input class="input" id="overlap" value="64" style="width:110px">
+                      <span class="fs-12 faint">字符 · 建议为块大小的 10%–15%</span>
+                    </div>
+                  </div>
+                  <span class="f-label">分隔符</span>
+                  <div class="f-control">
+                    <div class="chip-row">
+                      <button class="chip is-on">段落</button>
+                      <button class="chip is-on">换行</button>
+                      <button class="chip">句号</button>
+                      <button class="chip">分号</button>
+                    </div>
+                  </div>
+                  <span class="f-label">分段预览</span>
+                  <div class="f-control">
+                    <div class="chunk-preview" id="chunkPreview">
+                      <mark>【分段 1 · 512 字符】</mark> 辰光 Agent 平台提供 Agent 全生命周期管理、知识库问答（RAG）、Prompt 工程、模型接入与工具编排能力，支持企业私有化部署。<br><br>
+                      <mark>【分段 2 · 512 字符】</mark> 平台采用前后端分离架构，后端基于 FastAPI 异步框架，前端基于 React 与 Vite，数据层支持 SQLite 与 MySQL。
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-head"><h3>检索策略</h3></div>
+              <div class="panel-body">
+                <div class="radio-cards">
+                  <button type="button" class="radio-card is-on">
+                    <span><span class="rc-name">混合检索</span><span class="rc-desc">向量 + 关键词，效果最稳，推荐</span></span>
+                  </button>
+                  <button type="button" class="radio-card">
+                    <span><span class="rc-name">向量检索</span><span class="rc-desc">语义相似，适合口语化提问</span></span>
+                  </button>
+                  <button type="button" class="radio-card">
+                    <span><span class="rc-name">关键词检索</span><span class="rc-desc">精确命中术语与编号</span></span>
+                  </button>
+                </div>
+                <div class="form-grid mt-16">
+                  <label class="f-label" for="topk">Top K</label>
+                  <div class="f-control"><input class="input" id="topk" value="4" style="width:110px"></div>
+                  <label class="f-label" for="thres">相似度阈值</label>
+                  <div class="f-control"><input class="input" id="thres" value="0.68" style="width:110px"></div>
+                  <span class="f-label">重排序</span>
+                  <div class="f-control row gap-8">
+                    <button class="switch" role="switch" aria-checked="true" aria-label="重排序"></button>
+                    <span class="fs-12 faint">对 Top 20 结果做交叉编码重排，耗时约增加 80ms</span>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-head"><h3>上传文档</h3><span class="sub">创建后可继续添加</span></div>
+              <div class="panel-body">
+                <div class="upload-zone" id="uploadZone">
+                  <b>拖拽文件到此处，或点击选择</b>
+                  支持 PDF、DOCX、MD、TXT、XLSX，单个文件不超过 50 MB
+                </div>
+                <div class="f-help">上传接口需要 <span class="code">knowledge:upload</span> 权限，并会校验所属知识库的归属。</div>
+              </div>
+            </section>
+          </div>
+
+          <aside class="stack" style="gap:14px">
+            <section class="panel">
+              <div class="panel-head"><h3>摘要</h3></div>
+              <div class="panel-body">
+                <div class="entity">
+                  <span class="entity-mark jade" style="width:38px;height:38px">产</span>
+                  <div><div class="cell-main" style="font-size:14px" id="previewName">产品手册知识库</div><div class="cell-sub">新建 · 归属当前用户</div></div>
+                </div>
+                <div class="divider"></div>
+                <dl class="kv">
+                  <dt>Embedding</dt><dd>bge-m3</dd>
+                  <dt>分段</dt><dd class="num">512 / 64</dd>
+                  <dt>检索</dt><dd>混合 · Top 4 · 0.68</dd>
+                  <dt>数据范围</dt><dd>own（仅本人）</dd>
+                </dl>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-body stack">
+                <button class="btn btn-primary w-100" id="createKb">创建知识库</button>
+                <a class="btn btn-ghost w-100" href="knowledge.html">取消</a>
+              </div>
+            </section>
+
+            <div class="notice">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.2"/></svg>
+              <span>文档原文件存储在 MinIO 的 <b>knowledge-docs</b> 桶中，平台只保存路径与分段文本。</span>
+            </div>
+          </aside>
+        </div>
+
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  var nameInput = document.getElementById('kbname');
+  nameInput.addEventListener('input', function () {
+    document.getElementById('previewName').textContent = nameInput.value || '未命名知识库';
+  });
+  document.querySelectorAll('.radio-card').forEach(function (c) {
+    c.addEventListener('click', function () {
+      document.querySelectorAll('.radio-card').forEach(function (x) { x.classList.remove('is-on'); });
+      c.classList.add('is-on');
+    });
+  });
+  document.querySelectorAll('.switch').forEach(function (s) {
+    s.addEventListener('click', function () { s.setAttribute('aria-checked', s.getAttribute('aria-checked') === 'true' ? 'false' : 'true'); });
+  });
+  document.getElementById('uploadZone').addEventListener('click', function () {
+    CGx.toast('文件选择器（演示）：创建后将跳转到文档页上传');
+  });
+  document.getElementById('createKb').addEventListener('click', function () {
+    CGx.toast('知识库已创建，正在打开文档页（演示）');
+    setTimeout(function () { location.href = CGx.withView('knowledge-documents.html?id=1'); }, 900);
+  });
+})();
+</script>
+</body>
+</html>

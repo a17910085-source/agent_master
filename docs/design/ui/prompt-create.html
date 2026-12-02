@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>编辑 Prompt · 辰光 Agent 平台</title>
+<link rel="stylesheet" href="assets/theme.css">
+<style>
+  .prompt-editor textarea {
+    font-family: var(--font-code);
+    font-size: 13px;
+    line-height: 1.9;
+    min-height: 260px;
+    background: var(--surface-2);
+  }
+  .var-table { width: 100%; font-size: var(--fs-12); }
+  .var-table th { text-align: left; font-weight: 500; color: var(--ink-faint); padding: 7px 8px; border-bottom: 1px solid var(--line); }
+  .var-table td { padding: 7px 8px; border-bottom: 1px solid var(--line); }
+  .var-table input, .var-table select { height: 28px; width: 100%; border: 1px solid var(--line-strong); border-radius: 2px; padding: 0 6px; font-size: var(--fs-12); }
+  .preview-box {
+    white-space: pre-wrap;
+    font-size: var(--fs-13);
+    line-height: 1.9;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    padding: 12px;
+    color: var(--ink);
+    min-height: 160px;
+  }
+  .preview-box mark { background: var(--jade-wash); color: var(--jade-ink); padding: 0 2px; border-radius: 2px; }
+</style>
+</head>
+<body data-page="prompts" data-perm="prompt:create" data-title="编辑 Prompt">
+<div class="app">
+  <nav class="rail" id="rail" aria-label="全局导航"></nav>
+  <aside class="menu" id="sidebar" aria-label="模块导航"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+      <div class="page">
+        <a class="back-link" href="prompts.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+          返回 Prompt 列表
+        </a>
+
+        <div class="page-head">
+          <div>
+            <h1>编辑 Prompt</h1>
+            <p class="subtitle">用 <span class="code">{{变量}}</span> 定义可替换字段。发布时保存快照，Agent 引用的是已发布版本。</p>
+          </div>
+          <div class="page-actions">
+            <span class="tag tag-slate no-dot">草稿 v3.3</span>
+            <button class="btn" data-toast="草稿已保存（演示）">保存草稿</button>
+            <button class="btn btn-primary" id="publishBtn" data-perm="prompt:publish">发布新版本</button>
+          </div>
+        </div>
+
+        <div class="grid grid-2-1">
+          <div class="stack" style="gap:14px">
+            <section class="panel">
+              <div class="panel-head"><h3>模板内容</h3><span class="sub">支持 {{变量}} 插值</span></div>
+              <div class="panel-body prompt-editor">
+                <div class="form-grid" style="grid-template-columns:96px minmax(0,1fr)">
+                  <label class="f-label" for="pname">名称<span class="req">*</span></label>
+                  <input class="input" id="pname" value="客服意图识别">
+                  <label class="f-label" for="pdesc">描述</label>
+                  <input class="input" id="pdesc" value="将用户输入归入 12 类意图并输出置信度与建议动作。">
+                  <label class="f-label" for="pcat">分类</label>
+                  <select class="select" id="pcat" style="max-width:200px"><option>客服</option><option>法务</option><option>营销</option><option>研发</option></select>
+                  <label class="f-label" for="ptags">标签</label>
+                  <input class="input" id="ptags" value="分类, 意图, 客服">
+                  <span class="f-label">模板<span class="req">*</span></span>
+                  <div>
+                    <textarea class="textarea" id="pcontent" spellcheck="false">你是辰光科技的客服意图分类器。
+
+用户来自 {{channel}} 渠道，客户等级为 {{customer_level}}。
+用户输入：{{question}}
+
+请输出 JSON：
+{
+  "intent": "12 类意图之一",
+  "confidence": 0.0,
+  "suggested_action": "建议的下一步动作"
+}
+
+分类不确定时，confidence 必须低于 0.6，并在 suggested_action 中建议转人工。</textarea>
+                    <div class="f-help">变量名使用小写字母与下划线；未定义的变量在发布校验时会被拒绝。</div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-head"><h3>变量定义</h3><button class="btn btn-sm" data-toast="已添加变量行（演示）">添加变量</button></div>
+              <div class="panel-body tight" style="padding:0 16px 8px">
+                <table class="var-table">
+                  <thead><tr><th style="width:150px">变量名</th><th style="width:110px">类型</th><th>默认值</th><th style="width:60px">必填</th><th style="width:36px"></th></tr></thead>
+                  <tbody>
+                    <tr><td><span class="code">{{channel}}</span></td><td><select><option>字符串</option><option>数字</option><option>枚举</option></select></td><td><input value="Web"></td><td><input type="checkbox" checked></td><td><button class="icon-btn" data-toast="已移除变量（演示）" aria-label="删除变量" style="width:24px;height:24px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" width="13" height="13"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></td></tr>
+                    <tr><td><span class="code">{{customer_level}}</span></td><td><select><option>枚举</option><option>字符串</option></select></td><td><input value="A"></td><td><input type="checkbox" checked></td><td><button class="icon-btn" data-toast="已移除变量（演示）" aria-label="删除变量" style="width:24px;height:24px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" width="13" height="13"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></td></tr>
+                    <tr><td><span class="code">{{question}}</span></td><td><select><option>字符串</option><option>枚举</option></select></td><td><input value=""></td><td><input type="checkbox" checked></td><td><button class="icon-btn" data-toast="已移除变量（演示）" aria-label="删除变量" style="width:24px;height:24px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" width="13" height="13"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></td></tr>
+                    <tr><td><span class="code">{{context}}</span></td><td><select><option>长文本</option><option>字符串</option></select></td><td><input value="知识库检索结果"></td><td><input type="checkbox"></td><td><button class="icon-btn" data-toast="已移除变量（演示）" aria-label="删除变量" style="width:24px;height:24px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" width="13" height="13"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+
+          <aside class="stack" style="gap:14px">
+            <section class="panel">
+              <div class="panel-head"><h3>变量预览</h3><span class="sub">实时渲染</span></div>
+              <div class="panel-body">
+                <div class="stack-6" style="margin-bottom:12px">
+                  <label class="fs-12 muted">channel <input class="input input-sm mt-8" id="v_channel" value="企业微信"></label>
+                  <label class="fs-12 muted">customer_level <input class="input input-sm mt-8" id="v_customer_level" value="A"></label>
+                  <label class="fs-12 muted">question <input class="input input-sm mt-8" id="v_question" value="发票可以重开吗？"></label>
+                </div>
+                <div class="preview-box" id="preview"></div>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-head"><h3>发布检查</h3></div>
+              <div class="panel-body stack-6 fs-13">
+                <div class="row" style="color:var(--jade-ink)">✓ 模板内容非空</div>
+                <div class="row" style="color:var(--jade-ink)">✓ 4 个变量均已定义</div>
+                <div class="row" style="color:var(--jade-ink)">✓ 输出为合法 JSON 结构</div>
+                <div class="row faint">○ 尚未在 Agent 中测试</div>
+              </div>
+              <div class="panel-foot" style="justify-content:flex-start">
+                <a class="link" href="prompt-versions.html?id=1">查看历史版本（4）</a>
+              </div>
+            </section>
+          </aside>
+        </div>
+
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  var content = document.getElementById('pcontent');
+  var preview = document.getElementById('preview');
+
+  function render() {
+    var text = content.value;
+    ['channel', 'customer_level', 'question'].forEach(function (k) {
+      var el = document.getElementById('v_' + k);
+      var val = el ? el.value : '';
+      text = text.split('{{' + k + '}}').join('〔' + val + '〕');
+    });
+    text = text.replace(/\{\{[a-zA-Z_]+\}\}/g, function (m) { return m; });
+    preview.textContent = text;
+  }
+
+  content.addEventListener('input', render);
+  ['channel', 'customer_level', 'question'].forEach(function (k) {
+    document.getElementById('v_' + k).addEventListener('input', render);
+  });
+  render();
+
+  document.getElementById('publishBtn').addEventListener('click', function () {
+    CGx.confirm({
+      title: '发布 Prompt v3.3',
+      body: '发布后，引用「客服意图识别」的 Agent 在下一次调用时使用新版本。是否继续？',
+      okText: '发布'
+    }, function () {
+      CGx.toast('已发布 v3.3（演示）');
+      setTimeout(function () { location.href = CGx.withView('prompt-versions.html?id=1'); }, 700);
+    });
+  });
+})();
+</script>
+</body>
+</html>

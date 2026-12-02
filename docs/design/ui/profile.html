@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>个人中心 · 辰光 Agent 平台</title>
+<link rel="stylesheet" href="assets/theme.css">
+</head>
+<body data-page="profile" data-title="个人中心">
+<div class="app">
+  <nav class="rail" id="rail" aria-label="全局导航"></nav>
+  <aside class="menu" id="sidebar" aria-label="模块导航"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+      <div class="page">
+
+        <div class="page-head">
+          <div>
+            <h1>个人中心</h1>
+            <p class="subtitle">这里展示当前视角的身份与有效权限。个人中心不需要业务权限，任何已登录用户都可访问。</p>
+          </div>
+          <div class="page-actions">
+            <a class="btn" href="settings.html">个人设置</a>
+            <button class="btn" data-toast="已刷新权限上下文（演示）">刷新权限</button>
+          </div>
+        </div>
+
+        <div class="grid grid-1-2">
+          <section class="panel">
+            <div class="panel-body" style="padding:22px">
+              <div class="row gap-12">
+                <span class="avatar" id="profileAvatar" style="width:52px;height:52px;font-size:20px">陈</span>
+                <div>
+                  <div style="font-family:var(--font-display);font-size:20px;font-weight:600;color:var(--ink-strong)" id="profileName">陈曦</div>
+                  <div class="fs-12 muted" id="profileRole">超级管理员</div>
+                </div>
+              </div>
+              <div class="divider"></div>
+              <dl class="kv">
+                <dt>账号</dt><dd id="profileUsername">admin</dd>
+                <dt>邮箱</dt><dd id="profileEmail">admin@chenguang.ai</dd>
+                <dt>账号状态</dt><dd><span class="tag tag-jade">启用</span></dd>
+                <dt>数据范围</dt><dd id="profileScope">全部（all）</dd>
+                <dt>加入时间</dt><dd class="num">2026-03-19</dd>
+                <dt>最近登录</dt><dd class="num">2026-12-01 08:42 · 10.12.8.31</dd>
+              </dl>
+              <div class="notice mt-16">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.2"/></svg>
+                <span>权限变更在下一次请求立即生效，无需重新登录。角色被调整后可在页面右上角刷新或重启应用。</span>
+              </div>
+            </div>
+          </section>
+
+          <div class="stack" style="gap:14px">
+            <section class="panel">
+              <div class="panel-head"><h3>我的资源</h3><span class="sub">按当前数据范围统计</span></div>
+              <div class="panel-body">
+                <div class="grid grid-4" style="gap:12px">
+                  <a class="panel" href="agents.html" style="padding:12px;display:block">
+                    <div class="fs-12 faint">Agent</div>
+                    <div class="serif" style="font-size:24px;color:var(--ink-strong)" id="ownAgents">4</div>
+                  </a>
+                  <a class="panel" href="prompts.html" style="padding:12px;display:block">
+                    <div class="fs-12 faint">Prompt</div>
+                    <div class="serif" style="font-size:24px;color:var(--ink-strong)">3</div>
+                  </a>
+                  <a class="panel" href="knowledge.html" style="padding:12px;display:block">
+                    <div class="fs-12 faint">知识库</div>
+                    <div class="serif" style="font-size:24px;color:var(--ink-strong)">2</div>
+                  </a>
+                  <a class="panel" href="tools.html" style="padding:12px;display:block">
+                    <div class="fs-12 faint">工具</div>
+                    <div class="serif" style="font-size:24px;color:var(--ink-strong)">1</div>
+                  </a>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-head"><h3>角色与有效权限</h3><a class="link" href="roles.html">角色管理</a></div>
+              <div class="panel-body">
+                <div class="row gap-8 wrap" id="roleChips"></div>
+                <div class="fs-12 faint mt-12" id="permCount">有效权限：—</div>
+                <div class="row gap-4 wrap mt-8" id="permChips"></div>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-head"><h3>最近访问</h3></div>
+              <div class="panel-body tight">
+                <table class="table table-compact">
+                  <thead><tr><th>资源</th><th>类型</th><th class="t-right">时间</th></tr></thead>
+                  <tbody>
+                    <tr data-href="agent-detail.html?id=1" style="cursor:pointer"><td class="cell-main">智能客服助手</td><td class="fs-12">Agent</td><td class="t-right fs-12 faint">10 分钟前</td></tr>
+                    <tr data-href="knowledge-detail.html?id=1" style="cursor:pointer"><td class="cell-main">产品手册知识库</td><td class="fs-12">知识库</td><td class="t-right fs-12 faint">1 小时前</td></tr>
+                    <tr data-href="prompt-create.html?id=1" style="cursor:pointer"><td class="cell-main">客服意图识别</td><td class="fs-12">Prompt</td><td class="t-right fs-12 faint">昨天</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  var u = CGx.currentUser();
+  document.getElementById('profileName').textContent = u.name;
+  document.getElementById('profileRole').textContent = u.roleLabel;
+  document.getElementById('profileAvatar').textContent = u.avatar;
+  document.getElementById('profileUsername').textContent = u.username;
+  document.getElementById('profileEmail').textContent = u.username + '@chenguang.ai';
+  document.getElementById('profileScope').textContent = u.dataScope === 'all' ? '全部（all）' : u.dataScope === 'own' ? '仅本人（own）' : '无（none）';
+  document.getElementById('ownAgents').textContent = u.dataScope === 'all' ? 12 : u.dataScope === 'own' ? 4 : 0;
+
+  var roleName = u.roleCode === 'super' ? '管理员' : u.roleLabel;
+  document.getElementById('roleChips').innerHTML = '<span class="tag tag-amber no-dot">' + roleName + '</span>' +
+    (u.isSuperuser ? '<span class="tag tag-ember no-dot">超管兜底</span>' : '');
+  var perms = u.isSuperuser ? ['*'] : u.permissions;
+  document.getElementById('permCount').textContent = '有效权限：' + (u.isSuperuser ? '全部（通配 *）' : perms.length + ' 条（含通配）');
+  document.getElementById('permChips').innerHTML = perms.slice(0, 10).map(function (p) { return '<span class="code">' + p + '</span>'; }).join('') +
+    (perms.length > 10 ? '<span class="fs-12 faint">+' + (perms.length - 10) + '</span>' : '');
+})();
+</script>
+</body>
+</html>

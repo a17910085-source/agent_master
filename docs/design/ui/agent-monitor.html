@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>运行监控 · 智能客服助手</title>
+<link rel="stylesheet" href="assets/theme.css">
+</head>
+<body data-page="agents" data-perm="agent:monitor" data-title="Agent 监控" data-scope="own">
+<div class="app">
+  <nav class="rail" id="rail" aria-label="全局导航"></nav>
+  <aside class="menu" id="sidebar" aria-label="模块导航"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+      <div class="page">
+        <a class="back-link" href="agent-detail.html?id=1">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+          智能客服助手 · v2.3
+        </a>
+
+        <div class="page-head">
+          <div>
+            <h1>运行监控</h1>
+            <p class="subtitle">按小时观察调用量、时延与错误，快速定位异常时段。监控数据按 Agent 归属过滤。</p>
+          </div>
+          <div class="page-actions">
+            <span class="tag tag-amber no-dot">接口待建 · P1</span>
+            <div class="chip-row">
+              <button class="chip">近 7 天</button>
+              <button class="chip is-on">今日</button>
+              <button class="chip">近 30 天</button>
+            </div>
+            <button class="btn" data-toast="监控数据已导出（演示）">导出 CSV</button>
+          </div>
+        </div>
+
+        <section class="stats">
+          <div class="stat">
+            <div class="label">今日调用</div>
+            <div class="value"><span data-count="4231">4,231</span></div>
+            <div class="delta delta-up">较昨日同时段 +6.8%</div>
+          </div>
+          <div class="stat">
+            <div class="label">成功率</div>
+            <div class="value"><span data-count="98.6">98.6</span><small>%</small></div>
+            <div class="delta">失败 59 次</div>
+          </div>
+          <div class="stat">
+            <div class="label">P95 时延</div>
+            <div class="value"><span data-count="2.4">2.4</span><small>s</small></div>
+            <div class="delta delta-up">较昨日 -0.2s</div>
+          </div>
+          <div class="stat">
+            <div class="label">平均 Token / 次</div>
+            <div class="value"><span data-count="682">682</span></div>
+            <div class="delta">输入 420 · 输出 262</div>
+          </div>
+        </section>
+
+        <div class="grid grid-2-1 mt-16">
+          <section class="panel">
+            <div class="panel-head">
+              <h3>调用量 <span class="sub">按小时 · 今日</span></h3>
+              <div class="chart-legend"><span class="key"><i class="swatch" style="color:var(--series-3);background:currentColor"></i>调用量</span></div>
+            </div>
+            <div class="panel-body"><div class="chart" id="hourChart"></div></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head"><h3>时延分布</h3><span class="sub">今日</span></div>
+            <div class="panel-body">
+              <div class="bars">
+                <div class="bar-row"><span class="b-label">0–1s</span><span class="bar-track"><span class="bar-fill" data-w="68" style="width:0"></span></span><span class="b-value">68%</span></div>
+                <div class="bar-row"><span class="b-label">1–2s</span><span class="bar-track"><span class="bar-fill" data-w="22" style="width:0"></span></span><span class="b-value">22%</span></div>
+                <div class="bar-row"><span class="b-label">2–4s</span><span class="bar-track"><span class="bar-fill" data-w="7" style="width:0"></span></span><span class="b-value">7%</span></div>
+                <div class="bar-row"><span class="b-label">4s 以上</span><span class="bar-track"><span class="bar-fill" data-w="3" style="width:0"></span></span><span class="b-value">3%</span></div>
+              </div>
+              <div class="notice mt-16">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.2"/></svg>
+                <span>4s 以上的请求主要出现在 10:00–10:10，与模型供应商限流时间吻合。</span>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div class="grid grid-2 mt-16">
+          <section class="panel">
+            <div class="panel-head"><h3>最近失败请求</h3><a class="link" href="conversations.html">查看原始对话</a></div>
+            <div class="panel-body tight">
+              <table class="table table-compact">
+                <thead><tr><th>请求</th><th>错误</th><th class="t-right">耗时</th><th class="t-right">时间</th></tr></thead>
+                <tbody>
+                  <tr><td class="code">req_8f21c</td><td><span class="tag tag-ember">模型超时</span></td><td class="t-right num">30.0s</td><td class="t-right fs-12 faint">09:58</td></tr>
+                  <tr><td class="code">req_8f190</td><td><span class="tag tag-amber">供应商限流 429</span></td><td class="t-right num">4.2s</td><td class="t-right fs-12 faint">09:47</td></tr>
+                  <tr><td class="code">req_8ef02</td><td><span class="tag tag-amber">检索超时</span></td><td class="t-right num">8.1s</td><td class="t-right fs-12 faint">08:31</td></tr>
+                  <tr><td class="code">req_8ee77</td><td><span class="tag tag-ember">上下文超长</span></td><td class="t-right num">0.6s</td><td class="t-right fs-12 faint">08:12</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head"><h3>慢请求 Top</h3><span class="sub">P95 以上</span></div>
+            <div class="panel-body tight">
+              <table class="table table-compact">
+                <thead><tr><th>请求</th><th class="t-right">耗时</th><th>阶段</th><th class="t-right">时间</th></tr></thead>
+                <tbody>
+                  <tr><td class="code">req_8f21d</td><td class="t-right num">28.4s</td><td class="fs-12 muted">模型调用</td><td class="t-right fs-12 faint">09:58</td></tr>
+                  <tr><td class="code">req_8f1a4</td><td class="t-right num">12.6s</td><td class="fs-12 muted">知识检索</td><td class="t-right fs-12 faint">09:52</td></tr>
+                  <tr><td class="code">req_8f02b</td><td class="t-right num">9.8s</td><td class="fs-12 muted">模型调用</td><td class="t-right fs-12 faint">09:20</td></tr>
+                  <tr><td class="code">req_8ef87</td><td class="t-right num">7.2s</td><td class="fs-12 muted">工具调用</td><td class="t-right fs-12 faint">08:40</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  var hours = [12, 9, 7, 5, 6, 9, 18, 42, 120, 268, 386, 340, 300, 324, 388, 420, 360, 322, 344, 372, 400, 360, 288, 210];
+  CGx.lineChart(document.getElementById('hourChart'), {
+    data: hours.map(function (v, i) { return { x: String(i).padStart(2, '0') + ':00', y: v }; }),
+    height: 210, label: '今日每小时调用量', seriesName: '调用量', compact: false
+  });
+})();
+</script>
+</body>
+</html>

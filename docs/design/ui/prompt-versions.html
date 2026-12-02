@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prompt 版本 · 合同风险条款抽取</title>
+<link rel="stylesheet" href="assets/theme.css">
+</head>
+<body data-page="prompts" data-perm="prompt:list" data-title="Prompt 版本" data-scope="own">
+<div class="app">
+  <nav class="rail" id="rail" aria-label="全局导航"></nav>
+  <aside class="menu" id="sidebar" aria-label="模块导航"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+      <div class="page">
+        <a class="back-link" href="prompts.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+          Prompt 管理
+        </a>
+
+        <div class="page-head">
+          <div>
+            <h1>合同风险条款抽取</h1>
+            <p class="subtitle">分类：法务 · 当前线上版本 v2.0 · 近 30 天被引用 18,204 次。点击左侧版本可查看内容快照。</p>
+          </div>
+          <div class="page-actions">
+            <a class="btn" href="prompt-create.html?id=2" data-perm="prompt:update">编辑当前版本</a>
+            <button class="btn btn-primary" data-toast="已创建 v2.1 草稿（演示）" data-perm="prompt:update">新建版本</button>
+          </div>
+        </div>
+
+        <div class="grid grid-2-1">
+          <section class="panel">
+            <div class="panel-head"><h3>版本列表 <span class="sub">共 4 个</span></h3><span class="fs-12 faint">发布即快照</span></div>
+            <div class="panel-body tight">
+              <table class="table" id="pvTable">
+                <thead><tr><th>版本</th><th>状态</th><th>变更说明</th><th>发布人</th><th class="t-right">引用</th><th class="t-right">操作</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </section>
+
+          <aside class="stack" style="gap:14px">
+            <section class="panel">
+              <div class="panel-head">
+                <h3>内容快照 <span class="sub" id="snapVersion">v2.0</span></h3>
+                <span class="fs-12 faint" id="snapTime">2026-11-29 10:12</span>
+              </div>
+              <div class="panel-body">
+                <pre id="snapContent" style="white-space:pre-wrap;font-family:var(--font-code);font-size:12px;line-height:1.9;color:var(--ink);margin:0"></pre>
+                <div class="divider"></div>
+                <dl class="kv">
+                  <dt>变量</dt><dd>3 个 · contract_text / party / jurisdiction</dd>
+                  <dt>输出</dt><dd>JSON Schema（风险等级 1–4）</dd>
+                </dl>
+              </div>
+              <div class="panel-foot">
+                <button class="btn btn-sm" data-toast="已在测试会话中试运行（演示）">试用此版本</button>
+                <button class="btn btn-sm" data-demo-action data-title="回滚版本" data-body="回滚会把该版本重新发布为新版本，引用方下一次调用即生效。" data-ok-text="回滚" data-done="已回滚（演示）" data-perm="prompt:rollback">回滚到此版本</button>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-head"><h3>引用情况</h3></div>
+              <div class="panel-body stack-6 fs-13">
+                <div class="between"><span>合同审阅助手</span><span class="num">v2.0</span></div>
+                <div class="between"><span>法务条款助手（草稿）</span><span class="num faint">v1.2</span></div>
+                <div class="between fs-12 faint"><span>引用总数</span><span class="num">18,204</span></div>
+              </div>
+            </section>
+          </aside>
+        </div>
+
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  var snapshots = {
+    'v2.0': '你是辰光科技的法务助手。请审阅以下合同文本，抽取风险条款。\n\n合同文本：{{contract_text}}\n签约主体：{{party}}\n管辖地：{{jurisdiction}}\n\n输出 JSON，字段包括：clause（条款原文）、risk_level（1–4）、reason（风险说明）、suggestion（修改建议）。\n\n重点关注付款条件、违约责任、自动续约与管辖约定。',
+    'v1.2': '你是辰光科技的法务助手。请抽取以下合同中的风险条款。\n\n合同文本：{{contract_text}}\n签约主体：{{party}}\n\n输出 JSON：clause、risk_level（1–3）、reason。',
+    'v1.1': '请从合同文本中找出付款相关条款，输出 JSON，字段：clause、risk_level。\n\n合同文本：{{contract_text}}',
+    'v1.0': '请从合同文本中抽取付款条款与违约责任。\n\n合同文本：{{contract_text}}'
+  };
+
+  function show(v) {
+    document.querySelectorAll('#pvTable tbody tr').forEach(function (tr) {
+      tr.classList.toggle('is-selected', tr.dataset.version === v);
+    });
+    document.getElementById('snapVersion').textContent = v;
+    document.getElementById('snapContent').textContent = snapshots[v] || '';
+    var row = CG.promptVersions.filter(function (x) { return x.version === v; })[0];
+    if (row) document.getElementById('snapTime').textContent = row.time;
+  }
+
+  document.querySelector('#pvTable tbody').innerHTML = CG.promptVersions.map(function (v) {
+    return '<tr data-version="' + v.version + '">' +
+      '<td><span class="entity-mark' + (v.current ? ' jade' : '') + '" style="width:auto;min-width:52px;padding:0 8px">' + v.version + '</span></td>' +
+      '<td>' + (v.current ? '<span class="tag tag-jade">当前线上</span>' : '<span class="tag tag-slate no-dot">已归档</span>') + '</td>' +
+      '<td class="fs-13">' + CGx.esc(v.note) + '</td>' +
+      '<td class="fs-12 muted">' + CGx.esc(v.author) + '</td>' +
+      '<td class="t-right num">' + CGx.fmtNum(v.usage) + '</td>' +
+      '<td class="t-right"><button class="btn btn-sm">查看</button></td></tr>';
+  }).join('');
+
+  document.querySelectorAll('#pvTable tbody tr').forEach(function (tr) {
+    tr.addEventListener('click', function () { show(tr.dataset.version); });
+  });
+  show('v2.0');
+})();
+</script>
+</body>
+</html>

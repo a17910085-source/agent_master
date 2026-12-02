@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API 密钥 · 辰光 Agent 平台</title>
+<link rel="stylesheet" href="assets/theme.css">
+</head>
+<body data-page="apikeys" data-perm="system:api-key" data-title="API 密钥">
+<div class="app">
+  <nav class="rail" id="rail" aria-label="全局导航"></nav>
+  <aside class="menu" id="sidebar" aria-label="模块导航"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+      <div class="page">
+
+        <div class="page-head">
+          <div>
+            <h1>API 密钥</h1>
+            <p class="subtitle">供外部系统调用平台接口。密钥只在创建时完整展示一次，权限范围不可超过创建者自身。</p>
+          </div>
+          <div class="page-actions">
+            <span class="tag tag-amber no-dot">P1 模块</span>
+            <button class="btn btn-primary" data-modal="#keyModal">创建密钥</button>
+          </div>
+        </div>
+
+        <div class="notice amber" style="margin-bottom:14px">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 4 2.5 20h19L12 4Z"/><path d="M12 10v4M12 17.2v.2"/></svg>
+          <span>本期 API Key 仅做权限门禁（<b>system:api-key</b>），Key 自身的鉴权与限流体系另行立项。撤销后立即失效。</span>
+        </div>
+
+        <section class="stats">
+          <div class="stat"><div class="label">有效密钥</div><div class="value"><span data-count="4">4</span><small>个</small></div><div class="delta">1 个已撤销</div></div>
+          <div class="stat"><div class="label">今日调用</div><div class="value"><span data-count="18420">18,420</span></div><div class="delta delta-up">较昨日 +6.2%</div></div>
+          <div class="stat"><div class="label">最近使用</div><div class="value" style="font-size:22px;padding-top:8px">09:40</div><div class="delta">生产环境 · 客服系统</div></div>
+          <div class="stat"><div class="label">即将过期</div><div class="value"><span data-count="1">1</span><small>个</small></div><div class="delta">合作伙伴试点 · 7 天内</div></div>
+        </section>
+
+        <section class="panel mt-16">
+          <div class="panel-head"><h3>全部密钥 <span class="sub">共 5 个</span></h3><span class="fs-12 faint">前缀用于识别，完整密钥不再回显</span></div>
+          <div class="panel-body tight">
+            <div class="table-wrap">
+              <table class="table" id="keyTable">
+                <thead><tr><th>名称</th><th>密钥前缀</th><th>权限范围</th><th class="t-right">调用量</th><th>最近使用</th><th>创建时间</th><th>状态</th><th class="t-right">操作</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="panel-foot"><span>密钥泄露时应立即撤销并重新创建</span><span class="fs-12 faint">记录写入审计日志</span></div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+</div>
+
+<div class="modal-mask" id="keyModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-label="创建 API 密钥">
+    <div class="modal-head">
+      <h3>创建 API 密钥</h3>
+      <button class="icon-btn" data-close aria-label="关闭"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" width="17" height="17"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid" style="grid-template-columns:82px minmax(0,1fr);gap:12px 14px">
+        <label class="f-label" style="text-align:left;padding-top:7px">名称</label>
+        <input class="input" placeholder="例如：生产环境 · 客服系统">
+        <label class="f-label" style="text-align:left;padding-top:7px">有效期</label>
+        <select class="select"><option>90 天</option><option>180 天</option><option>永久（不推荐）</option></select>
+        <label class="f-label" style="text-align:left;padding-top:7px">权限范围</label>
+        <div class="check-list" style="grid-template-columns:1fr">
+          <label class="check"><input type="checkbox" checked><span>agent:list<span class="c-desc">读取 Agent 列表与详情</span></span></label>
+          <label class="check"><input type="checkbox" checked><span>agent:test<span class="c-desc">调用调试接口</span></span></label>
+          <label class="check"><input type="checkbox"><span>conversation:export<span class="c-desc">导出对话日志（P1）</span></span></label>
+          <label class="check"><input type="checkbox"><span>analytics:usage<span class="c-desc">读取用量统计（P1）</span></span></label>
+        </div>
+      </div>
+      <div class="notice mt-12">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.2"/></svg>
+        <span>创建成功后完整密钥只展示一次，请立即保存到密钥管理系统。</span>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" data-close>取消</button>
+      <button class="btn btn-primary" data-close data-toast="密钥已创建：cg_live_4a92…（演示，仅展示一次）">创建密钥</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  document.querySelector('#keyTable tbody').innerHTML = CG.apiKeys.map(function (k) {
+    var status = k.status === 'active' ? '<span class="tag tag-jade">有效</span>' : '<span class="tag tag-slate no-dot">已撤销</span>';
+    return '<tr data-status="' + k.status + '">' +
+      '<td><div class="cell-main">' + CGx.esc(k.name) + '</div><div class="cell-sub">' + (k.status === 'active' ? '有效期 90 天' : '2026-09-30 撤销') + '</div></td>' +
+      '<td><span class="code">' + k.prefix + '…</span></td>' +
+      '<td><div class="row gap-4 wrap">' + k.scopes.map(function (s) { return '<span class="tag tag-slate no-dot">' + s + '</span>'; }).join('') + '</div></td>' +
+      '<td class="t-right num">' + CGx.fmtNum(k.calls) + '</td>' +
+      '<td class="fs-12 faint nowrap">' + k.last + '</td>' +
+      '<td class="fs-12 faint nowrap">' + k.created + '</td>' +
+      '<td>' + status + '</td>' +
+      '<td class="t-right"><div class="row-actions always">' +
+      (k.status === 'active'
+        ? '<button class="btn btn-sm" data-demo-action data-title="撤销密钥" data-body="撤销后使用该密钥的请求会立即返回 401，确认撤销「' + k.name + '」？" data-ok-text="撤销" data-danger="true" data-done="密钥已撤销（演示）">撤销</button>'
+        : '') +
+      '<button class="btn btn-sm" style="color:var(--ember)" data-demo-action data-title="删除密钥" data-body="删除只移除记录，不影响审计日志。" data-ok-text="删除" data-danger="true" data-done="已删除（演示）">删除</button>' +
+      '</div></td></tr>';
+  }).join('');
+})();
+</script>
+</body>
+</html>

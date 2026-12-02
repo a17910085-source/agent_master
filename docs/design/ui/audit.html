@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>审计日志 · 辰光 Agent 平台</title>
+<link rel="stylesheet" href="assets/theme.css">
+</head>
+<body data-page="audit" data-perm="system:audit" data-title="审计日志">
+<div class="app">
+  <nav class="rail" id="rail" aria-label="全局导航"></nav>
+  <aside class="menu" id="sidebar" aria-label="模块导航"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+      <div class="page">
+
+        <div class="page-head">
+          <div>
+            <h1>审计日志</h1>
+            <p class="subtitle">记录登录、权限变更、资源删除与被拒绝的访问。审计记录不可通过业务接口修改或删除。</p>
+          </div>
+          <div class="page-actions">
+            <span class="tag tag-amber no-dot">P1 模块</span>
+            <button class="btn" data-toast="审计日志导出任务已创建（演示）" data-perm="system:audit">导出</button>
+          </div>
+        </div>
+
+        <section class="stats">
+          <div class="stat"><div class="label">今日事件</div><div class="value"><span data-count="128">128</span></div><div class="delta">登录 46 · 业务操作 82</div></div>
+          <div class="stat"><div class="label">拒绝访问</div><div class="value"><span data-count="6">6</span><small>次</small></div><div class="delta">3 次来自禁用账号</div></div>
+          <div class="stat"><div class="label">登录失败</div><div class="value"><span data-count="3">3</span><small>次</small></div><div class="delta">同一 IP 连续失败 2 次</div></div>
+          <div class="stat"><div class="label">高危操作</div><div class="value"><span data-count="2">2</span></div><div class="delta">删除 Agent、重置密码</div></div>
+        </section>
+
+        <div class="filters mt-16">
+          <label class="field with-icon field-search">
+            <span class="sr-only">搜索审计</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+            <input type="search" placeholder="搜索操作人、动作或对象" data-filter-table="#auditTable">
+          </label>
+          <label class="field select" style="width:auto">
+            <span class="sr-only">按模块筛选</span>
+            <select aria-label="按模块筛选"><option>全部模块</option><option>认证</option><option>用户</option><option>角色</option><option>Agent</option><option>知识库</option><option>Prompt</option></select>
+          </label>
+          <div class="chip-row">
+            <button class="chip is-on" data-chip-filter="#auditTable" data-value="">全部</button>
+            <button class="chip" data-chip-filter="#auditTable" data-value="success">成功</button>
+            <button class="chip" data-chip-filter="#auditTable" data-value="denied">拒绝</button>
+            <button class="chip" data-chip-filter="#auditTable" data-value="failed">失败</button>
+          </div>
+          <div class="spacer"></div>
+          <button class="btn btn-sm" data-toast="已按最近 7 天筛选（演示）">近 7 天</button>
+        </div>
+
+        <section class="panel">
+          <div class="panel-head"><h3>事件列表 <span class="sub">共 15 条 · 本页 15 条</span></h3><span class="fs-12 faint">点击行查看详情</span></div>
+          <div class="panel-body tight">
+            <div class="table-wrap">
+              <table class="table" id="auditTable">
+                <thead><tr><th>时间</th><th>操作人</th><th>动作</th><th>模块</th><th>对象</th><th>结果</th><th>IP</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="panel-foot">
+            <span>显示 1–15 条，共 15 条</span>
+            <div class="pagination"><button class="pg" disabled>‹</button><button class="pg is-on">1</button><button class="pg" disabled>›</button></div>
+          </div>
+        </section>
+
+        <div class="notice mt-16">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3 5 6v6c0 4.2 3 7.4 7 9 4-1.6 7-4.8 7-9V6l-7-3Z"/></svg>
+          <span>审计内容不记录密码、token 与验证码明文；被拒绝的越权访问作为安全事件单独筛选（result = denied）。</span>
+        </div>
+
+      </div>
+    </main>
+  </div>
+</div>
+
+<div class="modal-mask" id="auditModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-label="审计详情">
+    <div class="modal-head">
+      <h3>事件详情 <span class="fs-12 faint" id="auId">#10293</span></h3>
+      <button class="icon-btn" data-close aria-label="关闭"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" width="17" height="17"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <dl class="kv" id="auDetail"></dl>
+      <pre class="code mt-12" id="auJson" style="display:block;white-space:pre-wrap;padding:10px;line-height:1.8;font-size:11px;color:var(--ink-soft)"></pre>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" data-close>关闭</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  var resultTag = { success: '<span class="tag tag-jade">成功</span>', denied: '<span class="tag tag-amber">拒绝</span>', failed: '<span class="tag tag-ember">失败</span>' };
+  var table = document.getElementById('auditTable');
+
+  table.querySelector('tbody').innerHTML = CG.auditLogs.map(function (a) {
+    return '<tr data-status="' + a.result + '" data-id="' + a.id + '">' +
+      '<td class="fs-12 num faint nowrap">' + a.time + '</td>' +
+      '<td class="fs-13">' + CGx.esc(a.operator) + '</td>' +
+      '<td class="cell-main fs-13">' + CGx.esc(a.action) + '</td>' +
+      '<td class="fs-12 muted">' + CGx.esc(a.module) + '</td>' +
+      '<td class="fs-12">' + CGx.esc(a.target) + '</td>' +
+      '<td>' + resultTag[a.result] + '</td>' +
+      '<td class="fs-12 num faint">' + a.ip + '</td></tr>';
+  }).join('');
+
+  table.querySelectorAll('tbody tr').forEach(function (tr) {
+    tr.style.cursor = 'pointer';
+    tr.addEventListener('click', function () {
+      var log = CG.auditLogs.filter(function (x) { return x.id === +tr.dataset.id; })[0];
+      document.getElementById('auId').textContent = '#' + log.id;
+      document.getElementById('auDetail').innerHTML =
+        '<dt>时间</dt><dd class="num">' + log.time + '</dd>' +
+        '<dt>操作人</dt><dd>' + CGx.esc(log.operator) + '</dd>' +
+        '<dt>动作</dt><dd>' + CGx.esc(log.action) + '</dd>' +
+        '<dt>模块</dt><dd>' + CGx.esc(log.module) + '</dd>' +
+        '<dt>对象</dt><dd>' + CGx.esc(log.target) + '</dd>' +
+        '<dt>结果</dt><dd>' + resultTag[log.result] + '</dd>' +
+        '<dt>IP</dt><dd class="num">' + log.ip + '</dd>';
+      document.getElementById('auJson').textContent = JSON.stringify({
+        action: log.action,
+        module: log.module,
+        target: log.target,
+        result: log.result,
+        ip: log.ip,
+        operator_name: log.operator
+      }, null, 2);
+      document.getElementById('auditModal').classList.add('is-open');
+    });
+  });
+})();
+</script>
+</body>
+</html>

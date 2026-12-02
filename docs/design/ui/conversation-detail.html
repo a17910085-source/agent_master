@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>会话 s-8801 · 辰光 Agent 平台</title>
+<link rel="stylesheet" href="assets/theme.css">
+<style>
+  .trace-step {
+    display: grid;
+    grid-template-columns: 22px 96px 110px 92px minmax(0, 1fr);
+    gap: 12px;
+    align-items: center;
+    padding: 11px 16px;
+    border-bottom: 1px solid var(--line);
+    font-size: 13px;
+  }
+  .trace-step:last-child { border-bottom: 0; }
+  .trace-step .t-n {
+    width: 22px; height: 22px; border-radius: 50%;
+    display: grid; place-items: center;
+    background: var(--jade-wash); color: var(--jade-ink);
+    font-size: 11px; font-variant-numeric: tabular-nums;
+  }
+  .trace-step .t-name { font-weight: 500; color: var(--ink); }
+  .trace-step .t-cost { font-size: 12px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+  .trace-step .t-detail { font-size: 12px; color: var(--ink-faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+</style>
+</head>
+<body data-page="conversations" data-perm="conversation:read" data-title="会话详情">
+<div class="app">
+  <nav class="rail" id="rail" aria-label="全局导航"></nav>
+  <aside class="menu" id="sidebar" aria-label="模块导航"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+      <div class="page">
+        <a class="back-link" href="conversations.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+          对话日志
+        </a>
+
+        <div class="page-head detail-head">
+          <div>
+            <div class="title-row">
+              <h1>会话 s-8821</h1>
+              <span class="tag tag-jade">成功</span>
+              <span class="tag tag-slate no-dot">6 轮</span>
+            </div>
+            <p class="subtitle">智能客服助手 · v2.3 · 访客-8821 · Web 渠道</p>
+            <div class="meta-line mt-8">
+              <span class="m">2026-12-01 09:42:16</span>
+              <span class="m">IP 116.62.18.44</span>
+              <span class="m">3,420 tokens</span>
+              <span class="m">首字时延 1.6s</span>
+              <span class="m">费用 ¥0.148</span>
+            </div>
+          </div>
+          <div class="page-actions">
+            <button class="btn" data-toast="会话已复制到剪贴板（演示）">复制会话 ID</button>
+            <button class="btn" data-modal="#annotateModal" data-perm="conversation:annotate">标注评价</button>
+            <button class="btn btn-primary" data-toast="导出任务已创建（演示）" data-perm="conversation:export">导出会话</button>
+          </div>
+        </div>
+
+        <div class="tabs">
+          <button class="is-active" data-panel="chat">对话记录</button>
+          <button data-panel="trace">链路追踪</button>
+        </div>
+
+        <div class="grid grid-2-1">
+          <div data-tab-panel="chat">
+            <section class="panel">
+              <div class="panel-head"><h3>对话记录</h3><span class="sub">按时间顺序</span></div>
+              <div class="chat">
+                <div class="chat-body" style="max-height:none">
+                  <div class="msg user">
+                    <span class="msg-avatar">访</span>
+                    <div><div class="bubble">你们支持私有化部署吗？大概什么价格？</div><div class="msg-meta"><span>09:42:16</span><span>18 tokens</span></div></div>
+                  </div>
+                  <div class="msg">
+                    <span class="msg-avatar" style="background:var(--jade-wash);color:var(--jade-ink);border-color:var(--jade-line)">智</span>
+                    <div><div class="bubble">支持私有化部署。标准版按年授权，包含 50 万次调用额度；如需完全离线部署，可选用企业版。具体报价需要根据部署规模评估，我可以帮您转接售前顾问。<br><span class="citation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/></svg>产品概览.pdf · 分段 12</span></div>
+                    <div class="msg-meta"><span>09:42:18</span><span>246 tokens</span><span>1.4s</span></div></div>
+                  </div>
+                  <div class="msg user">
+                    <span class="msg-avatar">访</span>
+                    <div><div class="bubble">那知识库文档会上传到你们服务器吗？</div><div class="msg-meta"><span>09:42:40</span><span>22 tokens</span></div></div>
+                  </div>
+                  <div class="msg">
+                    <span class="msg-avatar" style="background:var(--jade-wash);color:var(--jade-ink);border-color:var(--jade-line)">智</span>
+                    <div><div class="bubble">私有化部署下，知识库文档存储在您自己的对象存储（如 MinIO）中，平台不会回传文档内容；仅授权校验需要联网。<br><span class="citation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/></svg>部署指南_v3.docx · 分段 04</span></div>
+                    <div class="msg-meta"><span>09:42:42</span><span>312 tokens</span><span>1.1s</span></div></div>
+                  </div>
+                  <div class="msg user">
+                    <span class="msg-avatar">访</span>
+                    <div><div class="bubble">好的，帮我转售前吧</div><div class="msg-meta"><span>09:43:10</span><span>12 tokens</span></div></div>
+                  </div>
+                  <div class="msg">
+                    <span class="msg-avatar" style="background:var(--jade-wash);color:var(--jade-ink);border-color:var(--jade-line)">智</span>
+                    <div><div class="bubble">已为您登记转接，售前顾问会在 10 分钟内通过您预留的手机号联系您。</div>
+                    <div class="msg-meta"><span>09:43:11</span><span>96 tokens</span><span>0.9s</span><span>工具：工单创建</span></div></div>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <div data-tab-panel="trace" style="display:none">
+            <section class="panel">
+              <div class="panel-head"><h3>链路追踪</h3><span class="sub">单轮请求耗时拆解</span></div>
+              <div class="panel-body tight">
+                <div class="trace-step"><span class="t-n">1</span><span class="t-name">接收消息</span><span class="t-cost">09:42:16</span><span class="t-cost">—</span><span class="t-detail">channel=web · session=s-88213</span></div>
+                <div class="trace-step"><span class="t-n">2</span><span class="t-name">意图识别</span><span class="t-cost">09:42:16</span><span class="t-cost">64 ms</span><span class="t-detail">intent=私有化咨询 · confidence=0.94</span></div>
+                <div class="trace-step"><span class="t-n">3</span><span class="t-name">知识检索</span><span class="t-cost">09:42:17</span><span class="t-cost">182 ms</span><span class="t-detail">top_k=4 · 命中 4 段 · 最高分 0.91</span></div>
+                <div class="trace-step"><span class="t-n">4</span><span class="t-name">Prompt 组装</span><span class="t-cost">09:42:17</span><span class="t-cost">12 ms</span><span class="t-detail">template=知识库问答兜底 v2.1 · tokens=1840</span></div>
+                <div class="trace-step"><span class="t-n">5</span><span class="t-name">模型调用</span><span class="t-cost">09:42:18</span><span class="t-cost">1,180 ms</span><span class="t-detail">model=GPT-4o · prompt=1840 · completion=246</span></div>
+                <div class="trace-step"><span class="t-n">6</span><span class="t-name">响应返回</span><span class="t-cost">09:42:18</span><span class="t-cost">8 ms</span><span class="t-detail">总耗时 1.6s · 引用 1 处</span></div>
+              </div>
+              <div class="panel-foot">
+                <span>检索与模型步骤占总耗时 85%</span>
+                <a class="link" href="knowledge-test.html?id=1">复现检索</a>
+              </div>
+            </section>
+          </div>
+
+          <aside class="stack" style="gap:14px">
+            <section class="panel">
+              <div class="panel-head"><h3>会话信息</h3></div>
+              <div class="panel-body">
+                <dl class="kv">
+                  <dt>Agent</dt><dd>智能客服助手 <span class="faint fs-12">v2.3</span></dd>
+                  <dt>归属</dt><dd>陈曦 · own</dd>
+                  <dt>用户</dt><dd>访客-8821</dd>
+                  <dt>渠道</dt><dd>Web</dd>
+                  <dt>IP</dt><dd class="num">116.62.18.44</dd>
+                  <dt>Tokens</dt><dd class="num">3,420（输入 2,180 / 输出 1,240）</dd>
+                  <dt>费用</dt><dd class="num">¥0.148</dd>
+                  <dt>状态</dt><dd><span class="tag tag-jade">成功</span></dd>
+                </dl>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-head"><h3>评价与标注</h3></div>
+              <div class="panel-body">
+                <div class="row gap-8">
+                  <span class="tag tag-jade no-dot">用户好评</span>
+                  <span class="fs-12 faint">09:45 由访客提交</span>
+                </div>
+                <p class="fs-12 muted mt-12" style="line-height:1.8">“回答很清楚，售前联系也很快。”</p>
+                <button class="btn btn-sm mt-12" data-modal="#annotateModal" data-perm="conversation:annotate">修改标注</button>
+              </div>
+            </section>
+
+            <div class="notice">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.2"/></svg>
+              <span>会话归属继承 Agent。若当前用户不是该 Agent 的创建者且范围为 own，本页会返回 40401。</span>
+            </div>
+          </aside>
+        </div>
+
+      </div>
+    </main>
+  </div>
+</div>
+
+<div class="modal-mask" id="annotateModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-label="标注会话">
+    <div class="modal-head">
+      <h3>标注会话</h3>
+      <button class="icon-btn" data-close aria-label="关闭"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" width="17" height="17"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="chip-row">
+        <button class="chip is-on">回答准确</button>
+        <button class="chip">引用缺失</button>
+        <button class="chip">答非所问</button>
+        <button class="chip">态度问题</button>
+      </div>
+      <textarea class="textarea mt-12" rows="3" style="font-family:var(--font-ui);font-size:13px" placeholder="补充说明（可选）"></textarea>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" data-close>取消</button>
+      <button class="btn btn-primary" data-close data-toast="标注已保存（演示）">保存标注</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

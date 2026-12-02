@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>告警规则 · 辰光 Agent 平台</title>
+<link rel="stylesheet" href="assets/theme.css">
+</head>
+<body data-page="alerts" data-perm="system:alert" data-title="告警规则">
+<div class="app">
+  <nav class="rail" id="rail" aria-label="全局导航"></nav>
+  <aside class="menu" id="sidebar" aria-label="模块导航"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+      <div class="page">
+
+        <div class="page-head">
+          <div>
+            <h1>告警规则</h1>
+            <p class="subtitle">按指标阈值触发通知，覆盖可用性、时延、知识库解析、费用与越权访问。规则变更写入审计。</p>
+          </div>
+          <div class="page-actions">
+            <span class="tag tag-amber no-dot">P1 模块</span>
+            <button class="btn" data-toast="已发送测试通知到企业微信（演示）">发送测试通知</button>
+            <button class="btn btn-primary" data-modal="#ruleModal">新建规则</button>
+          </div>
+        </div>
+
+        <div class="notice amber" style="margin-bottom:14px">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 4 2.5 20h19L12 4Z"/><path d="M12 10v4M12 17.2v.2"/></svg>
+          <span>当前有 <b>2</b> 条规则处于触发状态：Agent 成功率低于阈值、越权访问次数激增。通知已发送至企业微信。</span>
+        </div>
+
+        <section class="panel">
+          <div class="panel-head"><h3>全部规则 <span class="sub">共 6 条 · 5 条启用</span></h3><span class="fs-12 faint">通知渠道：企业微信 / 邮件 / 短信</span></div>
+          <div class="panel-body tight">
+            <div class="table-wrap">
+              <table class="table" id="alertTable">
+                <thead><tr><th>规则</th><th>指标</th><th>条件</th><th>统计窗口</th><th>级别</th><th>通知渠道</th><th class="t-center">启用</th><th class="t-right">操作</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="panel-foot"><span>告警事件保留 30 天</span><a class="link" href="audit.html">查看审计日志</a></div>
+        </section>
+
+        <div class="grid grid-2-1 mt-16">
+          <section class="panel">
+            <div class="panel-head"><h3>最近触发</h3><span class="sub">近 24 小时</span></div>
+            <div class="panel-body tight">
+              <table class="table table-compact">
+                <thead><tr><th>时间</th><th>规则</th><th>触发值</th><th>状态</th></tr></thead>
+                <tbody>
+                  <tr><td class="fs-12 num faint">09:14</td><td class="cell-main">Agent 成功率低于阈值</td><td class="fs-12">工单分类器 88.2% &lt; 90%</td><td><span class="tag tag-ember">未恢复</span></td></tr>
+                  <tr><td class="fs-12 num faint">08:58</td><td class="cell-main">越权访问激增</td><td class="fs-12">1 小时 21 次 &gt; 20</td><td><span class="tag tag-amber">观察中</span></td></tr>
+                  <tr><td class="fs-12 num faint">08:52</td><td class="cell-main">知识库解析失败</td><td class="fs-12">合同模板库 2 份</td><td><span class="tag tag-jade">已恢复</span></td></tr>
+                  <tr><td class="fs-12 num faint">昨天 23:00</td><td class="cell-main">日费用超出预算 80%</td><td class="fs-12">¥3,240 &gt; ¥3,200</td><td><span class="tag tag-jade">已恢复</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head"><h3>通知通道</h3></div>
+            <div class="panel-body">
+              <div class="stack-6 fs-13">
+                <div class="between"><span>企业微信机器人</span><span class="tag tag-jade">已连接</span></div>
+                <div class="between"><span>邮件（运维组）</span><span class="tag tag-jade">已连接</span></div>
+                <div class="between"><span>短信（值班手机）</span><span class="tag tag-slate no-dot">未配置</span></div>
+              </div>
+              <div class="notice mt-12">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.2"/></svg>
+                <span>严重级别告警同时发送企业微信与短信；警告级别仅发企业微信。</span>
+              </div>
+            </div>
+          </section>
+        </div>
+
+      </div>
+    </main>
+  </div>
+</div>
+
+<div class="modal-mask" id="ruleModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-label="新建告警规则">
+    <div class="modal-head">
+      <h3>新建告警规则</h3>
+      <button class="icon-btn" data-close aria-label="关闭"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" width="17" height="17"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid" style="grid-template-columns:82px minmax(0,1fr);gap:12px 14px">
+        <label class="f-label" style="text-align:left;padding-top:7px">规则名称</label>
+        <input class="input" placeholder="例如：模型调用时延过高">
+        <label class="f-label" style="text-align:left;padding-top:7px">指标</label>
+        <select class="select"><option>agent.success_rate</option><option>model.latency_p95</option><option>kb.document_failed</option><option>billing.daily_cost</option><option>security.denied_count</option></select>
+        <label class="f-label" style="text-align:left;padding-top:7px">条件</label>
+        <div class="row gap-8">
+          <select class="select" style="width:90px"><option>&lt;</option><option>&gt;</option><option>&gt;=</option></select>
+          <input class="input" placeholder="阈值" style="width:120px">
+          <input class="input" placeholder="统计窗口，如 10 分钟" style="flex:1">
+        </div>
+        <label class="f-label" style="text-align:left;padding-top:7px">级别</label>
+        <select class="select"><option>警告</option><option>严重</option><option>提示</option></select>
+        <label class="f-label" style="text-align:left;padding-top:7px">通知</label>
+        <div class="check-list" style="grid-template-columns:1fr">
+          <label class="check"><input type="checkbox" checked><span>企业微信</span></label>
+          <label class="check"><input type="checkbox"><span>邮件</span></label>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" data-close>取消</button>
+      <button class="btn btn-primary" data-close data-toast="告警规则已创建（演示）">创建规则</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  document.querySelector('#alertTable tbody').innerHTML = CG.alerts.map(function (a) {
+    var level = a.level === '严重' ? '<span class="tag tag-ember">严重</span>' : a.level === '警告' ? '<span class="tag tag-amber">警告</span>' : '<span class="tag tag-slate no-dot">提示</span>';
+    return '<tr>' +
+      '<td class="cell-main fs-13">' + CGx.esc(a.name) + '</td>' +
+      '<td><span class="code">' + a.metric + '</span></td>' +
+      '<td class="fs-12 num">' + a.op + ' ' + a.threshold + '</td>' +
+      '<td class="fs-12 muted">' + a.window + '</td>' +
+      '<td>' + level + '</td>' +
+      '<td class="fs-12 muted">' + a.channel + '</td>' +
+      '<td class="t-center"><button class="switch" role="switch" aria-checked="' + (a.status === 'on') + '" aria-label="启用规则"></button></td>' +
+      '<td class="t-right"><div class="row-actions always">' +
+      '<button class="btn btn-sm" data-toast="编辑告警规则（演示）">编辑</button>' +
+      '<button class="btn btn-sm" style="color:var(--ember)" data-demo-action data-title="删除告警规则" data-body="删除后不再产生该规则的告警通知。" data-ok-text="删除" data-danger="true" data-done="已删除（演示）">删除</button>' +
+      '</div></td></tr>';
+  }).join('');
+
+  document.querySelectorAll('.switch').forEach(function (s) {
+    s.addEventListener('click', function () {
+      var on = s.getAttribute('aria-checked') === 'true';
+      s.setAttribute('aria-checked', on ? 'false' : 'true');
+      CGx.toast(on ? '规则已停用（演示）' : '规则已启用（演示）');
+    });
+  });
+})();
+</script>
+</body>
+</html>

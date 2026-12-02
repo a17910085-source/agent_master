@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>模型管理 · 辰光 Agent 平台</title>
+<link rel="stylesheet" href="assets/theme.css">
+</head>
+<body data-page="models" data-perm="model:list" data-title="模型管理">
+<div class="app">
+  <nav class="rail" id="rail" aria-label="全局导航"></nav>
+  <aside class="menu" id="sidebar" aria-label="模块导航"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+      <div class="page">
+
+        <div class="page-head">
+          <div>
+            <h1>模型管理</h1>
+            <p class="subtitle">模型是平台级资源，不受数据范围约束，只校验权限码。模型连接测试接口尚未实现，入口暂为演示状态。</p>
+          </div>
+          <div class="page-actions">
+            <button class="btn" data-toast="已触发全部模型连通性检查（演示）">检查连通性</button>
+            <button class="btn btn-primary" data-toast="新建模型表单（演示）" data-perm="model:create">新增模型</button>
+          </div>
+        </div>
+
+        <section class="stats">
+          <div class="stat">
+            <div class="label">已接入模型</div>
+            <div class="value"><span data-count="8">8</span><small>个</small></div>
+            <div class="delta">覆盖 6 家供应商</div>
+          </div>
+          <div class="stat">
+            <div class="label">启用中</div>
+            <div class="value"><span data-count="6">6</span><small>个</small></div>
+            <div class="delta">2 个已停用</div>
+          </div>
+          <div class="stat">
+            <div class="label">今日调用</div>
+            <div class="value"><span data-count="128406">128,406</span></div>
+            <div class="delta delta-up">较昨日 +12.4%</div>
+          </div>
+          <div class="stat">
+            <div class="label">今日费用</div>
+            <div class="value"><span data-count="2864">2,864</span><small>元</small></div>
+            <div class="delta">预算余量 28.4%</div>
+          </div>
+        </section>
+
+        <div class="filters mt-16">
+          <label class="field with-icon field-search">
+            <span class="sr-only">搜索模型</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+            <input type="search" placeholder="搜索模型名称或供应商" data-filter-table="#modelTable">
+          </label>
+          <div class="chip-row">
+            <button class="chip is-on" data-chip-filter="#modelTable" data-value="">全部</button>
+            <button class="chip" data-chip-filter="#modelTable" data-value="active">启用</button>
+            <button class="chip" data-chip-filter="#modelTable" data-value="inactive">停用</button>
+          </div>
+          <div class="spacer"></div>
+          <span class="fs-12 faint">价格单位为「元 / 百万 tokens」</span>
+        </div>
+
+        <section class="panel">
+          <div class="panel-head"><h3>全部模型 <span class="sub">共 8 个</span></h3><a class="link" href="providers.html">管理供应商</a></div>
+          <div class="panel-body tight">
+            <div class="table-wrap">
+              <table class="table" id="modelTable">
+                <thead>
+                  <tr><th>模型</th><th>供应商</th><th>能力</th><th class="t-right">上下文</th><th class="t-right">输入 / 输出</th><th class="t-right">7 日调用</th><th>状态</th><th class="t-right">操作</th></tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="panel-foot">
+            <span>默认模型：GPT-4o · 新建 Agent 未指定时使用</span>
+            <div class="pagination"><button class="pg" disabled>‹</button><button class="pg is-on">1</button><button class="pg" disabled>›</button></div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  document.querySelector('#modelTable tbody').innerHTML = CG.models.map(function (m) {
+    var caps = m.caps.slice(0, 2).map(function (c) { return '<span class="tag tag-slate no-dot">' + c + '</span>'; }).join(' ') +
+      (m.caps.length > 2 ? ' <span class="faint fs-12">+' + (m.caps.length - 2) + '</span>' : '');
+    var status = m.status === 'active' ? '<span class="tag tag-jade">启用</span>' : '<span class="tag tag-slate no-dot">停用</span>';
+    return '<tr data-status="' + m.status + '">' +
+      '<td><div class="entity"><span class="entity-mark' + (m.isDefault ? ' jade' : '') + '">' + CGx.esc(m.name.charAt(0)) + '</span>' +
+      '<div><div class="cell-main">' + CGx.esc(m.name) + (m.isDefault ? ' <span class="tag tag-jade no-dot" style="margin-left:4px">默认</span>' : '') + '</div>' +
+      '<div class="cell-sub code" style="background:none;border:0;padding:0;color:var(--ink-faint)">' + CGx.esc(m.modelId) + '</div></div></div></td>' +
+      '<td class="fs-13">' + CGx.esc(m.provider) + '</td>' +
+      '<td><div class="row gap-4 wrap">' + caps + '</div></td>' +
+      '<td class="t-right num fs-12">' + m.ctx + '</td>' +
+      '<td class="t-right num fs-12">' + m.priceIn + ' / ' + m.priceOut + '</td>' +
+      '<td class="t-right num">' + CGx.fmtNum(m.calls7d) + '</td>' +
+      '<td>' + status + '</td>' +
+      '<td class="t-right"><div class="row-actions always">' +
+      '<button class="btn btn-sm" data-toast="连接测试接口待建（P1）：模拟返回 200 OK，耗时 620ms" data-perm="model:test">测试</button>' +
+      '<button class="btn btn-sm" data-toast="编辑模型（演示）" data-perm="model:update">编辑</button>' +
+      '<button class="btn btn-sm" style="color:var(--ember)" data-demo-action data-title="删除模型" data-body="删除前会检查是否有 Agent 引用该模型。" data-ok-text="删除" data-danger="true" data-done="删除请求已提交（演示）" data-perm="model:delete">删除</button>' +
+      '</div></td></tr>';
+  }).join('');
+})();
+</script>
+</body>
+</html>

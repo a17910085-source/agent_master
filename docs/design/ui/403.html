@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>无权限 · 辰光 Agent 平台</title>
+<link rel="stylesheet" href="assets/theme.css">
+</head>
+<body data-page="403" data-title="无权限">
+<div class="app">
+  <nav class="rail" id="rail" aria-label="全局导航"></nav>
+  <aside class="menu" id="sidebar" aria-label="模块导航"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+      <div class="page">
+
+        <div class="forbidden-view">
+          <div class="code-403">403</div>
+          <h2>没有访问该页面的权限</h2>
+          <p>当前角色缺少访问此页面所需的权限码。请联系管理员调整角色，或切换视角查看其他角色的体验。</p>
+          <div class="actions">
+            <a class="btn btn-primary" href="dashboard.html" id="backHome">返回工作台</a>
+            <a class="btn" href="profile.html">个人中心</a>
+          </div>
+          <div class="fs-12 faint mt-16">提示：右上角「视角」可在超管 / 管理员 / 运营人员 / 普通成员之间切换。</div>
+        </div>
+
+        <div class="grid grid-3 mt-16">
+          <section class="panel">
+            <div class="panel-head"><h3>403 · 无操作权限</h3><span class="code">40300</span></div>
+            <div class="panel-body fs-12 muted" style="line-height:1.8">
+              已登录，但缺少接口所需权限码。前端展示无权限提示或跳转本页，<b style="color:var(--ink)">不退出登录</b>。
+            </div>
+          </section>
+          <section class="panel">
+            <div class="panel-head"><h3>404 · 资源同构</h3><span class="code">40401</span></div>
+            <div class="panel-body fs-12 muted" style="line-height:1.8">
+              个人资源不存在，或存在但超出数据范围。两者返回完全一致的 404，避免通过状态码枚举他人资源。
+            </div>
+          </section>
+          <section class="panel">
+            <div class="panel-head"><h3>409 · 保护规则</h3><span class="code">409xx</span></div>
+            <div class="panel-body fs-12 muted" style="line-height:1.8">
+              删除自己、删除最后一个超管、修改系统角色、角色仍被引用等操作会被拒绝，并返回明确原因。
+            </div>
+          </section>
+        </div>
+
+        <section class="panel mt-16">
+          <div class="panel-head"><h3>你可以尝试</h3><span class="sub">按当前视角校验</span></div>
+          <div class="panel-body">
+            <div class="row gap-8 wrap">
+              <a class="btn" href="dashboard.html" data-perm="dashboard:view">运行大盘</a>
+              <a class="btn" href="agents.html" data-perm="agent:list">Agent 管理</a>
+              <a class="btn" href="users.html" data-perm="user:list">用户管理</a>
+              <a class="btn" href="permissions.html" data-perm="permission:list">权限目录</a>
+              <a class="btn" href="profile.html">个人中心</a>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  if (!CGx.can('dashboard:view')) {
+    var b = document.getElementById('backHome');
+    b.href = 'profile.html';
+    b.textContent = '返回个人中心';
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,187 @@
+[
+  {
+    "name": "login",
+    "height": 960,
+    "errors": []
+  },
+  {
+    "name": "dashboard",
+    "height": 1711,
+    "errors": []
+  },
+  {
+    "name": "agents",
+    "height": 1231,
+    "errors": []
+  },
+  {
+    "name": "agent-create",
+    "height": 1456,
+    "errors": []
+  },
+  {
+    "name": "agent-detail",
+    "height": 1261,
+    "errors": []
+  },
+  {
+    "name": "agent-versions",
+    "height": 1043,
+    "errors": []
+  },
+  {
+    "name": "agent-test",
+    "height": 960,
+    "errors": []
+  },
+  {
+    "name": "agent-monitor",
+    "height": 960,
+    "errors": []
+  },
+  {
+    "name": "models",
+    "height": 1076,
+    "errors": []
+  },
+  {
+    "name": "providers",
+    "height": 960,
+    "errors": []
+  },
+  {
+    "name": "prompts",
+    "height": 1077,
+    "errors": []
+  },
+  {
+    "name": "prompt-create",
+    "height": 1122,
+    "errors": []
+  },
+  {
+    "name": "prompt-versions",
+    "height": 960,
+    "errors": []
+  },
+  {
+    "name": "knowledge",
+    "height": 960,
+    "errors": []
+  },
+  {
+    "name": "knowledge-create",
+    "height": 1419,
+    "errors": []
+  },
+  {
+    "name": "knowledge-detail",
+    "height": 960,
+    "errors": []
+  },
+  {
+    "name": "knowledge-documents",
+    "height": 960,
+    "errors": []
+  },
+  {
+    "name": "knowledge-segments",
+    "height": 1118,
+    "errors": []
+  },
+  {
+    "name": "knowledge-test",
+    "height": 960,
+    "errors": []
+  },
+  {
+    "name": "tools",
+    "height": 960,
+    "errors": []
+  },
+  {
+    "name": "tool-create",
+    "height": 1096,
+    "errors": []
+  },
+  {
+    "name": "tool-detail",
+    "height": 1160,
+    "errors": []
+  },
+  {
+    "name": "conversations",
+    "height": 1333,
+    "errors": []
+  },
+  {
+    "name": "conversation-detail",
+    "height": 990,
+    "errors": []
+  },
+  {
+    "name": "analytics-usage",
+    "height": 979,
+    "errors": []
+  },
+  {
+    "name": "analytics-costs",
+    "height": 1203,
+    "errors": []
+  },
+  {
+    "name": "analytics-evaluation",
+    "height": 1049,
+    "errors": []
+  },
+  {
+    "name": "users",
+    "height": 1056,
+    "errors": []
+  },
+  {
+    "name": "roles",
+    "height": 960,
+    "errors": []
+  },
+  {
+    "name": "permissions",
+    "height": 3555,
+    "errors": []
+  },
+  {
+    "name": "api-keys",
+    "height": 960,
+    "errors": []
+  },
+  {
+    "name": "audit",
+    "height": 1315,
+    "errors": []
+  },
+  {
+    "name": "alerts",
+    "height": 973,
+    "errors": []
+  },
+  {
+    "name": "system-settings",
+    "height": 1475,
+    "errors": []
+  },
+  {
+    "name": "profile",
+    "height": 960,
+    "errors": []
+  },
+  {
+    "name": "settings",
+    "height": 1120,
+    "errors": []
+  },
+  {
+    "name": "403",
+    "height": 960,
+    "errors": []
+  }
+]

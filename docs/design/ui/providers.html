@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>供应商管理 · 辰光 Agent 平台</title>
+<link rel="stylesheet" href="assets/theme.css">
+</head>
+<body data-page="providers" data-perm="provider:list" data-title="供应商">
+<div class="app">
+  <nav class="rail" id="rail" aria-label="全局导航"></nav>
+  <aside class="menu" id="sidebar" aria-label="模块导航"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+      <div class="page">
+
+        <div class="page-head">
+          <div>
+            <h1>供应商</h1>
+            <p class="subtitle">管理模型供应商的接入凭证与连通性。供应商为平台资源，所有操作只校验权限码，不做归属校验。</p>
+          </div>
+          <div class="page-actions">
+            <button class="btn" data-toast="已重新检测 6 家供应商（演示）">全部检测</button>
+            <button class="btn btn-primary" data-toast="新建供应商表单（演示）" data-perm="provider:create">新增供应商</button>
+          </div>
+        </div>
+
+        <div class="notice amber" style="margin-bottom:14px">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 4 2.5 20h19L12 4Z"/><path d="M12 10v4M12 17.2v.2"/></svg>
+          <span><b>火山引擎</b> 最近一次连通性检测超时（3,200ms），依赖该供应商的模型调用会回退到默认模型。建议检查网络出口或切换接入点。</span>
+        </div>
+
+        <div class="grid grid-3" id="providerGrid"></div>
+
+        <section class="panel mt-16">
+          <div class="panel-head"><h3>接入步骤</h3><span class="sub">新供应商从创建到可用需要三步</span></div>
+          <div class="panel-body">
+            <div class="grid grid-3">
+              <div>
+                <div class="row gap-8"><span class="entity-mark">1</span><b style="font-weight:500">填写凭证</b></div>
+                <p class="fs-12 muted mt-8" style="line-height:1.8">录入供应商名称、接入点与 API Key。密钥加密存储，列表只显示末四位。</p>
+              </div>
+              <div>
+                <div class="row gap-8"><span class="entity-mark">2</span><b style="font-weight:500">添加模型</b></div>
+                <p class="fs-12 muted mt-8" style="line-height:1.8">同步供应商模型列表或手动添加；设置上下文长度与计费单价。</p>
+              </div>
+              <div>
+                <div class="row gap-8"><span class="entity-mark">3</span><b style="font-weight:500">绑定 Agent</b></div>
+                <p class="fs-12 muted mt-8" style="line-height:1.8">在 Agent 配置中选择模型，发布后生效。模型停用会导致发布校验失败。</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  var marks = ['jade', '', 'blue', '', 'amber', 'violet'];
+  document.getElementById('providerGrid').innerHTML = CG.providers.map(function (p, i) {
+    var ok = p.status === 'ok';
+    return '<section class="panel">' +
+      '<div class="panel-body">' +
+      '<div class="between"><div class="entity"><span class="entity-mark ' + marks[i % marks.length] + '">' + CGx.esc(p.name.charAt(0)) + '</span>' +
+      '<div><div class="cell-main">' + CGx.esc(p.name) + '</div><div class="cell-sub">官方接入 · ' + p.models + ' 个模型</div></div></div>' +
+      (ok ? '<span class="tag tag-jade">正常</span>' : '<span class="tag tag-ember">超时</span>') + '</div>' +
+      '<div class="code mt-12" style="display:block;overflow:hidden;text-overflow:ellipsis">' + CGx.esc(p.endpoint) + '</div>' +
+      '<div class="between mt-12 fs-12 muted"><span>最近检测 ' + p.updated + '</span><span>延迟 <b style="color:' + (ok ? 'var(--jade-ink)' : 'var(--ember)') + '">' + CGx.fmtNum(p.latency) + ' ms</b></span></div>' +
+      '</div>' +
+      '<div class="panel-foot" style="background:var(--surface-2)">' +
+      '<button class="btn btn-sm" data-toast="正在测试「' + p.name + '」连接…（演示）">测试连接</button>' +
+      '<div class="row gap-4">' +
+      '<button class="btn btn-sm btn-ghost" data-toast="编辑供应商（演示）" data-perm="provider:update">编辑</button>' +
+      '<button class="btn btn-sm btn-ghost" style="color:var(--ember)" data-demo-action data-title="删除供应商" data-body="删除后其下 ' + p.models + ' 个模型将同时停用，确认删除「' + p.name + '」？" data-ok-text="删除" data-danger="true" data-done="删除请求已提交（演示）" data-perm="provider:delete">删除</button>' +
+      '</div></div></section>';
+  }).join('');
+})();
+</script>
+</body>
+</html>

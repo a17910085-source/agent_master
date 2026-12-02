@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>用量统计 · 辰光 Agent 平台</title>
+<link rel="stylesheet" href="assets/theme.css">
+</head>
+<body data-page="analytics" data-perm="analytics:usage" data-title="数据统计">
+<div class="app">
+  <nav class="rail" id="rail" aria-label="全局导航"></nav>
+  <aside class="menu" id="sidebar" aria-label="模块导航"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+      <div class="page">
+
+        <div class="page-head">
+          <div>
+            <h1>数据统计</h1>
+            <p class="subtitle">按可访问的资源集合聚合。范围为 own 的用户只能看到自己 Agent 的用量。</p>
+          </div>
+          <div class="page-actions">
+            <div class="chip-row">
+              <button class="chip">近 7 天</button>
+              <button class="chip is-on">近 30 天</button>
+              <button class="chip">本季度</button>
+            </div>
+            <button class="btn" data-toast="用量报表已导出（演示）">导出报表</button>
+          </div>
+        </div>
+
+        <div class="tabs">
+          <a class="is-active" href="analytics-usage.html">用量</a>
+          <a href="analytics-costs.html">费用</a>
+          <a href="analytics-evaluation.html">效果评估</a>
+        </div>
+
+        <section class="stats">
+          <div class="stat"><div class="label">调用量</div><div class="value"><span data-count="128406">128,406</span></div><div class="delta delta-up">较上周期 +12.4%</div></div>
+          <div class="stat"><div class="label">Token 消耗</div><div class="value"><span data-count="4628">4,628</span><small>万</small></div><div class="delta">输入 1,842 万 · 输出 2,786 万</div></div>
+          <div class="stat"><div class="label">平均首字时延</div><div class="value"><span data-count="0.86">0.86</span><small>s</small></div><div class="delta delta-up">较上周期 -0.12s</div></div>
+          <div class="stat"><div class="label">错误率</div><div class="value"><span data-count="1.3">1.3</span><small>%</small></div><div class="delta">超时占 62%</div></div>
+        </section>
+
+        <div class="grid grid-2-1 mt-16">
+          <section class="panel">
+            <div class="panel-head"><h3>调用趋势 <span class="sub">近 30 天</span></h3><div class="chart-legend"><span class="key"><i class="swatch" style="color:var(--series-3);background:currentColor"></i>调用量</span></div></div>
+            <div class="panel-body"><div class="chart" id="usageChart"></div></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head"><h3>Token 消耗 <span class="sub">近 30 天</span></h3><div class="chart-legend"><span class="key"><i class="swatch" style="color:var(--series-1);background:currentColor"></i>Token</span></div></div>
+            <div class="panel-body"><div class="chart" id="tokenChart"></div></div>
+          </section>
+        </div>
+
+        <div class="grid grid-2 mt-16">
+          <section class="panel">
+            <div class="panel-head"><h3>按 Agent <span class="sub">调用量</span></h3><a class="link" href="agents.html">Agent 管理</a></div>
+            <div class="panel-body">
+              <div class="bars">
+                <div class="bar-row"><span class="b-label">智能客服助手</span><span class="bar-track"><span class="bar-fill" data-w="100" style="width:0"></span></span><span class="b-value">42,311</span></div>
+                <div class="bar-row"><span class="b-label">内部知识问答</span><span class="bar-track"><span class="bar-fill" data-w="65" style="width:0"></span></span><span class="b-value">27,455</span></div>
+                <div class="bar-row"><span class="b-label">合同审阅助手</span><span class="bar-track"><span class="bar-fill" data-w="43" style="width:0"></span></span><span class="b-value">18,204</span></div>
+                <div class="bar-row"><span class="b-label">销售线索评分</span><span class="bar-track"><span class="bar-fill" data-w="23" style="width:0"></span></span><span class="b-value">9,870</span></div>
+                <div class="bar-row"><span class="b-label">差旅政策问答</span><span class="bar-track"><span class="bar-fill" data-w="17" style="width:0"></span></span><span class="b-value">7,020</span></div>
+              </div>
+            </div>
+            <div class="panel-foot"><span>前 5 个 Agent 占总调用量 81.6%</span></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head"><h3>按渠道</h3><span class="sub">近 30 天</span></div>
+            <div class="panel-body tight">
+              <table class="table table-compact">
+                <thead><tr><th>渠道</th><th class="t-right">调用</th><th class="t-right">Tokens</th><th class="t-right">成功率</th></tr></thead>
+                <tbody>
+                  <tr><td>Web 在线咨询</td><td class="t-right num">68,240</td><td class="t-right num">1,860 万</td><td class="t-right num">98.9%</td></tr>
+                  <tr><td>API 调用</td><td class="t-right num">42,110</td><td class="t-right num">2,240 万</td><td class="t-right num">98.6%</td></tr>
+                  <tr><td>企业微信</td><td class="t-right num">12,380</td><td class="t-right num">410 万</td><td class="t-right num">97.4%</td></tr>
+                  <tr><td>移动端 H5</td><td class="t-right num">5,676</td><td class="t-right num">118 万</td><td class="t-right num">98.1%</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="panel-foot"><span>API 渠道平均 Token 更高，主要来自批量文档处理</span></div>
+          </section>
+        </div>
+
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  var s = CG.analytics.usage.series;
+  CGx.lineChart(document.getElementById('usageChart'), {
+    data: s.map(function (p) { return { x: p.date, y: p.calls }; }),
+    height: 210, label: '近 30 天调用量', seriesName: '调用量'
+  });
+  CGx.lineChart(document.getElementById('tokenChart'), {
+    data: s.map(function (p) { return { x: p.date, y: p.tokens }; }),
+    height: 210, label: '近 30 天 Token 消耗', seriesName: 'Token', color: 'var(--series-1)', areaFill: 'rgba(59,99,201,.08)'
+  });
+})();
+</script>
+</body>
+</html>

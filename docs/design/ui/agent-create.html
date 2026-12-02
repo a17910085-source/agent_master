@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>新建 Agent · 辰光 Agent 平台</title>
+<link rel="stylesheet" href="assets/theme.css">
+</head>
+<body data-page="agents" data-perm="agent:create" data-title="新建 Agent">
+<div class="app">
+  <nav class="rail" id="rail" aria-label="全局导航"></nav>
+  <aside class="menu" id="sidebar" aria-label="模块导航"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+      <div class="page">
+        <a class="back-link" href="agents.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+          返回 Agent 列表
+        </a>
+
+        <div class="page-head">
+          <div>
+            <h1>新建 Agent</h1>
+            <p class="subtitle">先完成基本配置，发布前可随时保存草稿。Agent 发布后归属自动写入当前用户，客户端传入的归属字段会被忽略。</p>
+          </div>
+          <div class="page-actions">
+            <div class="steps" aria-label="配置步骤">
+              <span class="step is-on"><span class="n">1</span>基本信息</span>
+              <span class="step"><span class="n">2</span>模型与提示词</span>
+              <span class="step"><span class="n">3</span>知识与工具</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-2-1">
+          <div class="stack" style="gap:14px">
+            <section class="panel">
+              <div class="panel-head"><h3>基本信息</h3><span class="sub">必填项标有 *</span></div>
+              <div class="panel-body">
+                <div class="form-grid">
+                  <label class="f-label" for="name">名称<span class="req">*</span></label>
+                  <div class="f-control">
+                    <input class="input" id="name" placeholder="例如：智能客服助手" value="智能客服助手">
+                    <div class="f-help">2–30 个字符，发布后可在列表中搜索。</div>
+                  </div>
+
+                  <label class="f-label" for="desc">描述</label>
+                  <div class="f-control">
+                    <textarea class="textarea" id="desc" rows="3" style="font-family:var(--font-ui);font-size:13px" placeholder="这个 Agent 解决什么问题？">面向官网访客的售前咨询与常见问题应答，接入产品手册知识库。</textarea>
+                  </div>
+
+                  <span class="f-label">类型<span class="req">*</span></span>
+                  <div class="f-control">
+                    <div class="radio-cards">
+                      <button type="button" class="radio-card is-on" data-type="chat">
+                        <span>
+                          <span class="rc-name">对话型</span>
+                          <span class="rc-desc">单轮或多轮对话，最适合客服与问答</span>
+                        </span>
+                      </button>
+                      <button type="button" class="radio-card" data-type="rag">
+                        <span>
+                          <span class="rc-name">RAG 检索增强</span>
+                          <span class="rc-desc">回答前先检索知识库，带引用出处</span>
+                        </span>
+                      </button>
+                      <button type="button" class="radio-card" data-type="workflow">
+                        <span>
+                          <span class="rc-name">工作流</span>
+                          <span class="rc-desc">多步骤编排与工具调用，结构化输出</span>
+                        </span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <label class="f-label" for="tags">标签</label>
+                  <div class="f-control">
+                    <input class="input" id="tags" value="客服, RAG" placeholder="用逗号分隔">
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-head"><h3>模型与提示词</h3><a class="link" href="prompts.html">从 Prompt 模板导入</a></div>
+              <div class="panel-body">
+                <div class="form-grid">
+                  <label class="f-label" for="model">模型<span class="req">*</span></label>
+                  <div class="f-control">
+                    <select class="select" id="model">
+                      <option>GPT-4o · OpenAI · 128K</option>
+                      <option>Claude Sonnet 4.5 · Anthropic · 200K</option>
+                      <option>DeepSeek-V3 · 深度求索 · 64K</option>
+                      <option>Qwen2.5-72B · 阿里云百炼 · 128K</option>
+                    </select>
+                    <div class="f-help">仅列出启用状态的模型；无模型权限时该下拉不可见。</div>
+                  </div>
+
+                  <label class="f-label" for="prompt">系统提示词<span class="req">*</span></label>
+                  <div class="f-control">
+                    <textarea class="textarea" id="prompt" rows="7">你是辰光科技的智能客服助手。回答需基于知识库检索结果，不确定时明确说明并引导用户转人工。语气专业、简洁，单次回答不超过 200 字。</textarea>
+                    <div class="f-help">支持 <span class="code">{{变量}}</span> 插值；提示词版本会在发布时快照保存。</div>
+                  </div>
+
+                  <label class="f-label" for="temp">温度 / Top P</label>
+                  <div class="f-control">
+                    <div class="row gap-8">
+                      <input class="input" id="temp" value="0.3" style="width:96px" aria-label="温度">
+                      <input class="input" value="0.9" style="width:96px" aria-label="Top P">
+                      <span class="fs-12 faint">温度越低回答越稳定，客服场景建议 0.2–0.4</span>
+                    </div>
+                  </div>
+
+                  <label class="f-label" for="maxTokens">最大输出</label>
+                  <div class="f-control">
+                    <div class="row gap-8">
+                      <input class="input" id="maxTokens" value="1024" style="width:120px">
+                      <span class="fs-12 faint">tokens</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-head"><h3>知识与工具</h3><span class="sub">可选</span></div>
+              <div class="panel-body">
+                <div class="form-grid">
+                  <label class="f-label" for="kb">知识库</label>
+                  <div class="f-control">
+                    <select class="select" id="kb">
+                      <option>产品手册知识库 · 128 文档 / 2,840 分段</option>
+                      <option>客服FAQ · 212 文档 / 5,160 分段</option>
+                      <option>不接入知识库</option>
+                    </select>
+                  </div>
+
+                  <span class="f-label">检索参数</span>
+                  <div class="f-control">
+                    <div class="row gap-8 wrap">
+                      <label class="row gap-4 fs-12">Top K <input class="input input-sm" value="4" style="width:64px"></label>
+                      <label class="row gap-4 fs-12">阈值 <input class="input input-sm" value="0.68" style="width:72px"></label>
+                      <label class="row gap-4 fs-12">引用出处
+                        <button class="switch" role="switch" aria-checked="true" aria-label="引用出处"></button>
+                      </label>
+                    </div>
+                  </div>
+
+                  <span class="f-label">工具</span>
+                  <div class="f-control">
+                    <div class="check-list">
+                      <label class="check"><input type="checkbox" checked><span>网页检索<span class="c-desc">内置 · 全平台共享</span></span></label>
+                      <label class="check"><input type="checkbox" checked><span>工单创建<span class="c-desc">http_api · 张伟</span></span></label>
+                      <label class="check"><input type="checkbox"><span>CRM 客户查询<span class="c-desc">http_api · 李岩</span></span></label>
+                      <label class="check"><input type="checkbox"><span>文本摘要<span class="c-desc">custom_function · 陈曦</span></span></label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="panel-foot">
+                <span>发布后归属为当前用户，数据范围 own 的用户只能看到自己创建的 Agent。</span>
+                <a class="link" href="knowledge.html">管理知识库</a>
+              </div>
+            </section>
+          </div>
+
+          <aside class="stack" style="gap:14px">
+            <section class="panel">
+              <div class="panel-head"><h3>配置预览</h3></div>
+              <div class="panel-body">
+                <div class="entity">
+                  <span class="entity-mark jade" style="width:38px;height:38px;font-size:15px">智</span>
+                  <div>
+                    <div class="cell-main" style="font-size:14px">智能客服助手</div>
+                    <div class="cell-sub">对话型 · GPT-4o</div>
+                  </div>
+                </div>
+                <div class="divider"></div>
+                <dl class="kv">
+                  <dt>知识库</dt><dd>产品手册知识库</dd>
+                  <dt>工具</dt><dd>网页检索、工单创建</dd>
+                  <dt>归属</dt><dd>陈曦（当前用户）</dd>
+                  <dt>数据范围</dt><dd>仅本人（own）</dd>
+                </dl>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-head"><h3>发布检查</h3></div>
+              <div class="panel-body stack-6 fs-13">
+                <div class="row" style="color:var(--jade-ink)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m4 12.5 5 5L20 6.5"/></svg>名称与描述已填写</div>
+                <div class="row" style="color:var(--jade-ink)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m4 12.5 5 5L20 6.5"/></svg>已选择可用模型</div>
+                <div class="row" style="color:var(--jade-ink)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m4 12.5 5 5L20 6.5"/></svg>知识库已就绪</div>
+                <div class="row faint"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.2"/></svg>尚未完成测试对话</div>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-body stack">
+                <button class="btn btn-primary w-100" id="createBtn">创建并发布</button>
+                <button class="btn w-100" data-toast="草稿已保存（演示）">保存为草稿</button>
+                <a class="btn btn-ghost w-100" href="agents.html">取消</a>
+              </div>
+            </section>
+          </aside>
+        </div>
+
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  document.querySelectorAll('.radio-card').forEach(function (card) {
+    card.addEventListener('click', function () {
+      document.querySelectorAll('.radio-card').forEach(function (c) { c.classList.remove('is-on'); });
+      card.classList.add('is-on');
+    });
+  });
+  document.querySelectorAll('.switch').forEach(function (sw) {
+    sw.addEventListener('click', function () {
+      sw.setAttribute('aria-checked', sw.getAttribute('aria-checked') === 'true' ? 'false' : 'true');
+    });
+  });
+  var nameInput = document.getElementById('name');
+  nameInput.addEventListener('input', function () {
+    var preview = document.querySelector('.panel .entity .cell-main');
+    if (preview) preview.textContent = nameInput.value || '未命名 Agent';
+  });
+  document.getElementById('createBtn').addEventListener('click', function () {
+    CGx.toast('已创建「智能客服助手」v0.1，正在跳转详情（演示）');
+    setTimeout(function () { location.href = CGx.withView('agent-detail.html?id=12'); }, 900);
+  });
+})();
+</script>
+</body>
+</html>

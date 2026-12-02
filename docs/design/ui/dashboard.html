@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>运行大盘 · 辰光 Agent 平台</title>
+<link rel="stylesheet" href="assets/theme.css">
+</head>
+<body data-page="dashboard" data-perm="dashboard:view" data-title="运行大盘">
+<div class="app">
+  <nav class="rail" id="rail" aria-label="全局导航"></nav>
+  <aside class="menu" id="sidebar" aria-label="模块导航"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content" id="content">
+      <div class="page">
+
+        <div class="page-head">
+          <div>
+            <h1 id="greeting">早上好，陈曦</h1>
+            <p class="subtitle" id="today">2026 年 12 月 1 日 · 星期二 · 昨日的调用中 96% 由三个主力 Agent 承担</p>
+          </div>
+          <div class="page-actions">
+            <button class="btn" data-toast="运行报告已生成（演示）">导出运行报告</button>
+            <a class="btn btn-primary" href="agent-create.html" data-perm="agent:create">新建 Agent</a>
+          </div>
+        </div>
+
+        <section class="hero" aria-label="今日运行脉搏">
+          <div>
+            <div class="hero-kicker"><span class="live"></span>今日运行脉搏 · 实时</div>
+            <div class="hero-num" data-count="128406">128,406</div>
+            <div class="hero-sub">次调用，比昨日 <b>+12.4%</b>；其中 86% 来自已发布 Agent。</div>
+          </div>
+          <div class="hero-right">
+            <div class="hero-caption">
+              <span>每格代表 1 小时</span>
+              <span class="now-key">当前 10:00 · 早高峰已过</span>
+            </div>
+            <div class="dawn-scale" data-hours="[18,12,9,7,6,8,14,26,48,62,71,66,58,64,79,88,76,69,74,83,92,81,66,48]" data-now="10"></div>
+            <div class="hero-figures">
+              <div><div class="f-label">成功率</div><div class="f-value">98.7<small>%</small></div></div>
+              <div><div class="f-label">平均时延</div><div class="f-value">1.82<small>s</small></div></div>
+              <div><div class="f-label">活跃 Agent</div><div class="f-value">24<small>/ 31</small></div></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="stats mt-16" aria-label="核心指标">
+          <div class="stat">
+            <div class="label">今日调用量</div>
+            <div class="value"><span data-count="128406">128,406</span><small>次</small></div>
+            <div class="delta delta-up" data-icon="up">较昨日 +12.4%</div>
+          </div>
+          <div class="stat">
+            <div class="label">Token 消耗</div>
+            <div class="value"><span data-count="4628">4,628</span><small>万</small></div>
+            <div class="delta">输入 1,842 万 · 输出 2,786 万</div>
+          </div>
+          <div class="stat">
+            <div class="label">平均首字时延</div>
+            <div class="value"><span data-count="0.86" data-suffix="">0.86</span><small>s</small></div>
+            <div class="delta delta-up">较上周 -0.12s</div>
+          </div>
+          <div class="stat">
+            <div class="label">失败率</div>
+            <div class="value"><span data-count="1.3">1.3</span><small>%</small></div>
+            <div class="delta">主要来自模型超时（18 次）</div>
+          </div>
+        </section>
+
+        <div class="grid grid-2-1 mt-16">
+          <section class="panel">
+            <div class="panel-head">
+              <h3>调用趋势 <span class="sub">近 30 天 · 全部 Agent</span></h3>
+              <div class="chart-legend"><span class="key"><i class="swatch" style="color:var(--series-3);background:currentColor"></i>调用量</span></div>
+            </div>
+            <div class="panel-body">
+              <div class="chart" id="trendChart"></div>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <h3>模型调用占比 <span class="sub">今日</span></h3>
+              <a class="link" href="models.html">模型管理</a>
+            </div>
+            <div class="panel-body">
+              <div class="bars" id="modelBars"></div>
+              <div class="mt-16 fs-12 faint">GPT-4o 承担了 29.7% 的调用，成本占比 41.4%，可考虑把长尾问答迁移至 DeepSeek-V3。</div>
+            </div>
+          </section>
+        </div>
+
+        <div class="grid grid-2-1 mt-16">
+          <section class="panel">
+            <div class="panel-head">
+              <h3>Agent 运行健康</h3>
+              <a class="link" href="agents.html">全部 Agent</a>
+            </div>
+            <div class="panel-body tight">
+              <table class="table table-compact" id="healthTable">
+                <thead>
+                  <tr><th>Agent</th><th class="t-right">今日调用</th><th class="t-right">成功率</th><th>近 7 天</th><th>状态</th></tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </section>
+
+          <div class="stack">
+            <section class="panel">
+              <div class="panel-head"><h3>意图分布 <span class="sub">近 7 天</span></h3></div>
+              <div class="panel-body"><div id="intentDonut"></div></div>
+            </section>
+            <section class="panel">
+              <div class="panel-head">
+                <h3>待处理 <span class="sub">3 项</span></h3>
+                <a class="link" href="alerts.html">告警规则</a>
+              </div>
+              <div class="panel-body tight" id="taskList"></div>
+            </section>
+          </div>
+        </div>
+
+        <section class="panel mt-16">
+          <div class="panel-head">
+            <h3>最近活动</h3>
+            <a class="link" href="audit.html">审计日志</a>
+          </div>
+          <div class="panel-body tight">
+            <table class="table table-compact">
+              <thead><tr><th>操作人</th><th>动作</th><th>对象</th><th>说明</th><th class="t-right">时间</th></tr></thead>
+              <tbody id="activityBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  var d = CG.dashboard;
+  document.getElementById('greeting').textContent = d.greeting;
+  document.getElementById('today').textContent = d.date + ' · 昨日的调用中 96% 由三个主力 Agent 承担';
+
+  CGx.lineChart(document.getElementById('trendChart'), {
+    data: d.series.map(function (p) { return { x: p.date, y: p.calls }; }),
+    height: 226, label: '近 30 天调用趋势', seriesName: '调用量', yMin: 40000
+  });
+
+  var bars = document.getElementById('modelBars');
+  bars.innerHTML = d.modelUsage.map(function (m) {
+    return '<div class="bar-row">' +
+      '<span class="b-label">' + CGx.esc(m.name) + '</span>' +
+      '<span class="bar-track"><span class="bar-fill" data-w="' + m.pct + '" style="width:0"></span></span>' +
+      '<span class="b-value">' + CGx.fmtCompact(m.value) + '</span></div>';
+  }).join('');
+
+  CGx.donutChart(document.getElementById('intentDonut'), {
+    items: d.intent.map(function (it, i) {
+      return { name: it.name, value: it.value, color: ['var(--series-1)', 'var(--series-2)', 'var(--series-3)', 'var(--series-4)'][i], display: it.value + '%' };
+    }),
+    centerValue: '46%', centerLabel: '业务咨询', label: '意图分布'
+  });
+
+  var health = document.getElementById('healthTable').querySelector('tbody');
+  health.innerHTML = d.health.map(function (h) {
+    return '<tr data-href="agent-detail.html?id=1">' +
+      '<td><div class="entity"><span class="entity-mark jade">' + CGx.esc(h.name.charAt(0)) + '</span>' +
+      '<div><div class="cell-main">' + CGx.esc(h.name) + '</div><div class="cell-sub">' + (h.state === 'ok' ? '运行正常' : '成功率偏低') + '</div></div></div></td>' +
+      '<td class="t-right num">' + CGx.fmtNum(h.calls) + '</td>' +
+      '<td class="t-right num">' + h.rate + '%</td>' +
+      '<td>' + CGx.sparkline([62, 70, 66, 78, 74, 84, h.rate], h.state === 'ok' ? 'var(--series-3)' : 'var(--series-2)') + '</td>' +
+      '<td>' + (h.state === 'ok' ? '<span class="tag tag-jade">健康</span>' : '<span class="tag tag-amber">关注</span>') + '</td>' +
+      '</tr>';
+  }).join('');
+
+  var tasks = document.getElementById('taskList');
+  tasks.innerHTML = d.tasks.map(function (t) {
+    var tagCls = t.level === 'danger' ? 'tag-ember' : t.level === 'warn' ? 'tag-amber' : 'tag-slate';
+    var label = t.level === 'danger' ? '失败' : t.level === 'warn' ? '告警' : '提醒';
+    return '<a class="between" href="' + t.href + '" style="padding:11px 16px;border-bottom:1px solid var(--line);gap:10px">' +
+      '<span style="min-width:0"><span class="tag ' + tagCls + '" style="margin-bottom:4px">' + label + '</span>' +
+      '<span class="fs-13" style="display:block">' + CGx.esc(t.title) + '</span>' +
+      '<span class="fs-12 faint">' + CGx.esc(t.meta) + '</span></span>' +
+      '<span class="fs-12" style="color:var(--jade-ink);white-space:nowrap">' + CGx.esc(t.action) + '</span></a>';
+  }).join('');
+
+  var acts = document.getElementById('activityBody');
+  acts.innerHTML = d.activities.map(function (a) {
+    return '<tr><td><div class="row"><span class="avatar" style="width:22px;height:22px;font-size:10px;background:var(--surface-3);color:var(--ink-soft);border:1px solid var(--line)">' + CGx.esc(a.user.charAt(0)) + '</span>' + CGx.esc(a.user) + '</div></td>' +
+      '<td>' + CGx.esc(a.action) + '</td>' +
+      '<td class="cell-main">' + CGx.esc(a.target) + '</td>' +
+      '<td class="fs-12 faint">' + CGx.esc(a.version) + '</td>' +
+      '<td class="t-right fs-12 faint">' + CGx.esc(a.time) + '</td></tr>';
+  }).join('');
+})();
+</script>
+</body>
+</html>

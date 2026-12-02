@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>个人设置 · 辰光 Agent 平台</title>
+<link rel="stylesheet" href="assets/theme.css">
+<style>
+  .strength { height: 5px; background: var(--surface-3); border-radius: 2px; overflow: hidden; margin-top: 8px; }
+  .strength i { display: block; height: 100%; width: 0; background: var(--ember); transition: width .25s var(--ease), background .25s var(--ease); }
+</style>
+</head>
+<body data-page="settings" data-title="个人设置">
+<div class="app">
+  <nav class="rail" id="rail" aria-label="全局导航"></nav>
+  <aside class="menu" id="sidebar" aria-label="模块导航"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+      <div class="page">
+
+        <div class="page-head">
+          <div>
+            <h1>个人设置</h1>
+            <p class="subtitle">维护个人资料与登录安全。修改密码后，此前签发的所有 token 立即失效。</p>
+          </div>
+          <div class="page-actions">
+            <button class="btn btn-primary" id="saveProfile" data-toast="个人资料已保存（演示）">保存资料</button>
+          </div>
+        </div>
+
+        <div class="grid grid-2-1">
+          <div class="stack" style="gap:14px">
+            <section class="panel">
+              <div class="panel-head"><h3>基本资料</h3><span class="sub">用户名不可修改</span></div>
+              <div class="panel-body">
+                <div class="form-grid">
+                  <label class="f-label">姓名</label>
+                  <input class="input" id="sName" value="陈曦" style="max-width:260px">
+                  <label class="f-label">用户名</label>
+                  <input class="input" value="admin" readonly style="max-width:260px;background:var(--surface-2);color:var(--ink-faint)">
+                  <label class="f-label">邮箱</label>
+                  <input class="input" id="sEmail" value="admin@chenguang.ai" style="max-width:320px">
+                  <label class="f-label">界面语言</label>
+                  <select class="select" style="max-width:200px"><option>简体中文</option><option>English</option></select>
+                  <span class="f-label">主题</span>
+                  <div class="row gap-8"><span class="tag tag-jade no-dot">浅色</span><span class="fs-12 faint">深色主题不在本期范围</span></div>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-head"><h3>修改密码</h3><span class="sub">需要校验旧密码</span></div>
+              <div class="panel-body">
+                <div class="form-grid">
+                  <label class="f-label">当前密码</label>
+                  <input class="input" type="password" id="oldPwd" placeholder="请输入当前密码" style="max-width:320px">
+                  <label class="f-label">新密码</label>
+                  <input class="input" type="password" id="newPwd" placeholder="至少 12 位，包含大小写与数字" style="max-width:320px">
+                  <span class="f-label"></span>
+                  <div style="max-width:320px">
+                    <div class="strength"><i id="strengthBar"></i></div>
+                    <div class="fs-12 faint mt-8" id="strengthText">尚未输入</div>
+                  </div>
+                  <label class="f-label">确认新密码</label>
+                  <input class="input" type="password" id="confirmPwd" placeholder="再次输入新密码" style="max-width:320px">
+                </div>
+                <div class="row mt-16" style="justify-content:flex-end">
+                  <button class="btn btn-primary" id="changePwd">修改密码</button>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-head"><h3>登录设备</h3><span class="sub">3 个活跃会话</span></div>
+              <div class="panel-body tight">
+                <table class="table table-compact">
+                  <thead><tr><th>设备</th><th>IP</th><th>最近活跃</th><th class="t-right">操作</th></tr></thead>
+                  <tbody>
+                    <tr><td><div class="cell-main">Chrome · Windows 11</div><div class="cell-sub">当前设备</div></td><td class="fs-12 num">10.12.8.31</td><td class="fs-12 faint">刚刚</td><td class="t-right fs-12 faint">—</td></tr>
+                    <tr><td><div class="cell-main">Edge · Windows 10</div><div class="cell-sub">办公电脑</div></td><td class="fs-12 num">10.12.9.72</td><td class="fs-12 faint">昨天 18:20</td><td class="t-right"><button class="btn btn-sm" data-toast="已下线该设备（演示）">下线</button></td></tr>
+                    <tr><td><div class="cell-main">Safari · macOS</div><div class="cell-sub">个人电脑</div></td><td class="fs-12 num">116.62.18.44</td><td class="fs-12 faint">11-28 09:12</td><td class="t-right"><button class="btn btn-sm" data-toast="已下线该设备（演示）">下线</button></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+
+          <aside class="stack" style="gap:14px">
+            <section class="panel">
+              <div class="panel-head"><h3>账户安全</h3></div>
+              <div class="panel-body">
+                <dl class="kv">
+                  <dt>密码修改</dt><dd class="num">2026-10-12</dd>
+                  <dt>令牌版本</dt><dd class="num">ver = 3</dd>
+                  <dt>登录方式</dt><dd>账号密码 + 图形验证码</dd>
+                  <dt>双因素认证</dt><dd><span class="tag tag-slate no-dot">P2</span></dd>
+                </dl>
+                <button class="btn btn-danger mt-16" style="width:100%" data-demo-action data-title="退出全部设备" data-body="将失效当前账号的所有 token，包括本设备；需要重新登录。" data-ok-text="退出全部" data-danger="true" data-done="已退出全部设备（演示）">退出全部设备</button>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-head"><h3>我的权限</h3><a class="link" href="profile.html">个人中心</a></div>
+              <div class="panel-body">
+                <div class="fs-13" id="roleLine">角色：—</div>
+                <div class="fs-12 faint mt-8" id="scopeLine">数据范围：—</div>
+                <div class="fs-12 faint mt-8">权限调整由管理员在「角色管理」中完成，本人无法修改自己的角色。</div>
+              </div>
+            </section>
+
+            <div class="notice">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.2"/></svg>
+              <span>修改密码或管理员重置密码都会使旧 token 失效（<span class="code">token_version</span> +1）。</span>
+            </div>
+          </aside>
+        </div>
+
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  var u = CGx.currentUser();
+  document.getElementById('sName').value = u.name;
+  document.getElementById('sEmail').value = u.username + '@chenguang.ai';
+  document.getElementById('roleLine').textContent = '角色：' + u.roleLabel + (u.isSuperuser ? '（超管）' : '');
+  document.getElementById('scopeLine').textContent = '数据范围：' + (u.dataScope === 'all' ? '全部（all）' : u.dataScope === 'own' ? '仅本人（own）' : '无（none）');
+
+  var bar = document.getElementById('strengthBar');
+  var text = document.getElementById('strengthText');
+  document.getElementById('newPwd').addEventListener('input', function (e) {
+    var v = e.target.value;
+    var score = 0;
+    if (v.length >= 8) score++;
+    if (v.length >= 12) score++;
+    if (/[A-Z]/.test(v) && /[a-z]/.test(v)) score++;
+    if (/\d/.test(v)) score++;
+    if (/[^A-Za-z0-9]/.test(v)) score++;
+    var pct = Math.min(100, score * 20);
+    bar.style.width = pct + '%';
+    bar.style.background = score <= 2 ? 'var(--ember)' : score <= 3 ? 'var(--amber)' : 'var(--jade)';
+    text.textContent = !v ? '尚未输入' : score <= 2 ? '强度：弱 · 建议至少 12 位并包含符号' : score <= 3 ? '强度：中 · 可再加入符号' : '强度：强';
+  });
+
+  document.getElementById('changePwd').addEventListener('click', function () {
+    var oldp = document.getElementById('oldPwd').value;
+    var np = document.getElementById('newPwd').value;
+    var cp = document.getElementById('confirmPwd').value;
+    if (!oldp || !np) { CGx.toast('请填写当前密码与新密码', 'warn'); return; }
+    if (np !== cp) { CGx.toast('两次输入的新密码不一致', 'warn'); return; }
+    CGx.confirm({
+      title: '修改密码',
+      body: '修改成功后，当前设备与其他设备的登录态都会失效，需要重新登录。',
+      okText: '确认修改'
+    }, function () { CGx.toast('密码已修改，请重新登录（演示）'); });
+  });
+})();
+</script>
+</body>
+</html>

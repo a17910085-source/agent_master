@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>系统配置 · 辰光 Agent 平台</title>
+<link rel="stylesheet" href="assets/theme.css">
+</head>
+<body data-page="system-settings" data-perm="system:settings" data-title="系统配置">
+<div class="app">
+  <nav class="rail" id="rail" aria-label="全局导航"></nav>
+  <aside class="menu" id="sidebar" aria-label="模块导航"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+      <div class="page">
+
+        <div class="page-head">
+          <div>
+            <h1>系统配置</h1>
+            <p class="subtitle">平台级参数与集成配置。权限模式相关选项为只读，变更需随代码与迁移发布。</p>
+          </div>
+          <div class="page-actions">
+            <span class="tag tag-amber no-dot">P1 模块</span>
+            <a class="btn" href="system-settings.html">放弃更改</a>
+            <button class="btn btn-primary" data-toast="配置已保存（演示）">保存更改</button>
+          </div>
+        </div>
+
+        <div class="grid grid-2-1">
+          <div class="stack" style="gap:14px">
+            <section class="panel">
+              <div class="panel-head"><h3>平台信息</h3></div>
+              <div class="panel-body">
+                <div class="form-grid">
+                  <label class="f-label">平台名称</label>
+                  <input class="input" value="辰光 Agent 平台">
+                  <label class="f-label">平台描述</label>
+                  <input class="input" value="企业级 AI Agent 管理与运营平台">
+                  <label class="f-label">默认语言</label>
+                  <select class="select" style="max-width:200px"><option>简体中文</option><option>English</option></select>
+                  <label class="f-label">时区</label>
+                  <select class="select" style="max-width:240px"><option>Asia/Shanghai (UTC+8)</option><option>UTC</option></select>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-head"><h3>安全与会话</h3><span class="sub">改密后旧 token 立即失效</span></div>
+              <div class="panel-body">
+                <div class="form-grid">
+                  <label class="f-label">JWT 有效期</label>
+                  <div class="row gap-8"><input class="input" value="30" style="width:90px"><span class="fs-12 faint">分钟 · HS256</span></div>
+                  <span class="f-label">令牌版本校验</span>
+                  <div class="row gap-8"><button class="switch" role="switch" aria-checked="true" aria-label="令牌版本校验"></button><span class="fs-12 faint">校验 <span class="code">token.ver</span> 与用户 token_version 一致</span></div>
+                  <span class="f-label">密码复杂度</span>
+                  <div class="row gap-8"><button class="switch" role="switch" aria-checked="false" aria-label="密码复杂度" disabled></button><span class="fs-12 faint">P2 安全增强，暂未启用</span></div>
+                  <span class="f-label">登录失败锁定</span>
+                  <div class="row gap-8"><button class="switch" role="switch" aria-checked="false" aria-label="登录失败锁定" disabled></button><span class="fs-12 faint">P2 · 连续 5 次失败锁定 15 分钟</span></div>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-head"><h3>权限与访问</h3><span class="sub">默认拒绝</span></div>
+              <div class="panel-body">
+                <div class="form-grid">
+                  <span class="f-label">全站默认拒绝</span>
+                  <div class="row gap-8"><button class="switch" role="switch" aria-checked="true" aria-label="全站默认拒绝" disabled></button>
+                    <span class="fs-12 faint">未显式声明 <span class="code">PUBLIC</span> / <span class="code">AUTH_ONLY</span> / <span class="code">PERMISSION</span> 的路由将在启动时失败</span></div>
+                  <span class="f-label">公开白名单</span>
+                  <div class="row gap-4 wrap">
+                    <span class="code">GET /health</span>
+                    <span class="code">GET /api/v1/captcha</span>
+                    <span class="code">POST /api/v1/auth/login</span>
+                    <span class="code">GET /docs</span>
+                  </div>
+                  <span class="f-label">权限缓存</span>
+                  <div class="row gap-8"><button class="switch" role="switch" aria-checked="false" aria-label="权限缓存" disabled></button><span class="fs-12 faint">P2 · 当前每请求实时查询，权限变更立即生效</span></div>
+                  <span class="f-label">数据范围</span>
+                  <div class="row gap-4"><span class="tag tag-blue no-dot">all</span><span class="tag tag-blue no-dot">own</span><span class="fs-12 faint">不含部门或自定义范围</span></div>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-head"><h3>通知</h3><span class="sub">用于告警与系统事件</span></div>
+              <div class="panel-body">
+                <div class="form-grid">
+                  <label class="f-label">SMTP</label>
+                  <div class="row gap-8">
+                    <input class="input" value="smtp.chenguang.internal" style="max-width:260px">
+                    <input class="input" value="465" style="width:80px" aria-label="端口">
+                  </div>
+                  <label class="f-label">发件账号</label>
+                  <input class="input" value="alert@chenguang.ai" style="max-width:280px">
+                  <label class="f-label">企业微信 Webhook</label>
+                  <input class="input" type="password" value="https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=••••" style="max-width:100%">
+                </div>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-head"><h3>存储与依赖</h3><span class="sub">只读</span></div>
+              <div class="panel-body">
+                <div class="form-grid">
+                  <label class="f-label">数据库</label>
+                  <input class="input" value="sqlite+aiosqlite:///./chenguang.db" readonly style="background:var(--surface-2);font-family:var(--font-code);font-size:12px">
+                  <label class="f-label">缓存</label>
+                  <input class="input" value="fakeredis（内存实现，接口与 Redis 一致）" readonly style="background:var(--surface-2)">
+                  <label class="f-label">对象存储</label>
+                  <input class="input" value="MinIO · localhost:9000 · knowledge-docs" readonly style="background:var(--surface-2)">
+                </div>
+                <div class="f-help mt-8">切换 MySQL / Redis 需修改 <span class="code">.env</span> 并重启服务；本地开发无需 Docker。</div>
+              </div>
+            </section>
+          </div>
+
+          <aside class="stack" style="gap:14px">
+            <section class="panel">
+              <div class="panel-head"><h3>系统信息</h3></div>
+              <div class="panel-body">
+                <dl class="kv">
+                  <dt>平台</dt><dd>辰光 Agent 平台</dd>
+                  <dt>版本</dt><dd>V3.0 原型</dd>
+                  <dt>环境</dt><dd>本地开发</dd>
+                  <dt>数据库</dt><dd class="fs-12">SQLite · chenguang.db</dd>
+                  <dt>缓存</dt><dd class="fs-12">fakeredis</dd>
+                  <dt>对象存储</dt><dd class="fs-12">MinIO · knowledge-docs</dd>
+                  <dt>JWT</dt><dd>HS256 · 30 分钟</dd>
+                  <dt>更新时间</dt><dd class="num">2026-12-01 09:00</dd>
+                </dl>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-head"><h3>数据库迁移</h3><span class="sub">Alembic</span></div>
+              <div class="panel-body fs-13">
+                <div class="between"><span>当前版本</span><span class="code">head · 2026-12-01</span></div>
+                <div class="between mt-8"><span>待执行迁移</span><span class="tag tag-jade no-dot">0 个</span></div>
+                <div class="between mt-8"><span>最近备份</span><span class="fs-12 faint">2026-11-30 23:00</span></div>
+                <div class="notice mt-12">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.2"/></svg>
+                  <span>迁移脚本可重复执行，支持 <span class="code">upgrade head</span> 与回滚。</span>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-head"><h3>危险操作</h3></div>
+              <div class="panel-body stack">
+                <button class="btn" data-demo-action data-title="重建演示数据" data-body="将清空并重新写入演示数据（init_data.py），仅限本地开发环境。确认继续？" data-ok-text="重建" data-danger="true" data-done="演示数据已重建（演示）">重建演示数据</button>
+                <button class="btn" data-demo-action data-title="清理孤儿资源" data-body="将列出 created_by 无法映射到有效用户的资源，需管理员确认后转移或删除。" data-ok-text="查看列表" data-done="已生成孤儿资源清单（演示）">清理孤儿资源</button>
+                <div class="fs-12 faint">删除用户不会级联删除其资源，这些资源会成为孤儿资源。</div>
+              </div>
+            </section>
+          </aside>
+        </div>
+
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  document.querySelectorAll('.switch').forEach(function (s) {
+    s.addEventListener('click', function () {
+      if (s.disabled) return;
+      s.setAttribute('aria-checked', s.getAttribute('aria-checked') === 'true' ? 'false' : 'true');
+    });
+  });
+})();
+</script>
+</body>
+</html>

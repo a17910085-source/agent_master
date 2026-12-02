@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>文档管理 · 产品手册知识库</title>
+<link rel="stylesheet" href="assets/theme.css">
+<style>
+  .dropzone {
+    border: 1px dashed var(--line-strong);
+    border-radius: var(--radius);
+    background: var(--surface-2);
+    padding: 26px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color var(--dur), background var(--dur);
+  }
+  .dropzone:hover { border-color: var(--jade); background: var(--jade-wash); }
+  .dropzone b { display: block; margin-bottom: 4px; color: var(--ink); font-weight: 500; }
+</style>
+</head>
+<body data-page="knowledge" data-perm="knowledge:list" data-title="知识库文档" data-scope="own">
+<div class="app">
+  <nav class="rail" id="rail" aria-label="全局导航"></nav>
+  <aside class="menu" id="sidebar" aria-label="模块导航"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+      <div class="page">
+        <a class="back-link" href="knowledge-detail.html?id=1">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+          产品手册知识库
+        </a>
+
+        <div class="page-head">
+          <div>
+            <h1>文档</h1>
+            <p class="subtitle">上传后自动进入解析队列，解析成功后按分段策略切分并向量化。文档归属继承所属知识库。</p>
+          </div>
+          <div class="page-actions">
+            <button class="btn" data-toast="已重建全部失败文档的索引（演示）">重试全部失败</button>
+            <button class="btn btn-primary" data-modal="#uploadModal" data-perm="knowledge:upload">上传文档</button>
+          </div>
+        </div>
+
+        <div class="filters">
+          <label class="field with-icon field-search">
+            <span class="sr-only">搜索文档</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+            <input type="search" placeholder="搜索文件名" data-filter-table="#docTable">
+          </label>
+          <div class="chip-row">
+            <button class="chip is-on" data-chip-filter="#docTable" data-value="">全部 <span class="n">8</span></button>
+            <button class="chip" data-chip-filter="#docTable" data-value="ready">已就绪 <span class="n">5</span></button>
+            <button class="chip" data-chip-filter="#docTable" data-value="processing">解析中 <span class="n">1</span></button>
+            <button class="chip" data-chip-filter="#docTable" data-value="failed">失败 <span class="n">2</span></button>
+          </div>
+          <div class="spacer"></div>
+          <span class="fs-12 faint">支持 PDF / DOCX / MD / TXT / XLSX</span>
+        </div>
+
+        <section class="panel">
+          <div class="panel-head"><h3>全部文档 <span class="sub">共 128 份 · 本页 8 份</span></h3><a class="link" href="knowledge-segments.html?id=1">查看分段</a></div>
+          <div class="panel-body tight">
+            <div class="table-wrap">
+              <table class="table" id="docTable">
+                <thead>
+                  <tr><th>文件</th><th class="t-right">大小</th><th class="t-right">分段</th><th>状态</th><th>上传时间</th><th class="t-right">操作</th></tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="panel-foot">
+            <span>显示 1–8 条，共 128 条</span>
+            <div class="pagination"><button class="pg" disabled>‹</button><button class="pg is-on">1</button><button class="pg">2</button><button class="pg">3</button><button class="pg">…</button><button class="pg">16</button><button class="pg">›</button></div>
+          </div>
+        </section>
+
+        <div class="modal-mask" id="uploadModal">
+          <div class="modal" role="dialog" aria-modal="true" aria-label="上传文档">
+            <div class="modal-head">
+              <h3>上传文档</h3>
+              <button class="icon-btn" data-close aria-label="关闭"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" width="17" height="17"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+            </div>
+            <div class="modal-body">
+              <div class="dropzone" id="dropzone">
+                <b>拖拽文件到此处，或点击选择</b>
+                单个文件不超过 50 MB，支持批量上传
+              </div>
+              <div class="stack-6 mt-12 fs-12">
+                <div class="between"><span>产品定价说明.pdf</span><span class="faint">2.1 MB · 待上传</span></div>
+                <div class="between"><span>运维手册.docx</span><span class="faint">1.4 MB · 待上传</span></div>
+              </div>
+              <div class="notice mt-16">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.2"/></svg>
+                <span>上传需要 <b>knowledge:upload</b> 权限，后端会校验知识库归属；<span class="code">created_by</span> 由服务端写入。</span>
+              </div>
+            </div>
+            <div class="modal-foot">
+              <button class="btn" data-close>取消</button>
+              <button class="btn btn-primary" data-close data-toast="已上传 2 个文件，进入解析队列（演示）">开始上传</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  document.querySelector('#docTable tbody').innerHTML = CG.documents.map(function (d) {
+    var st = d.status === 'ready' ? '<span class="tag tag-jade">已就绪</span>'
+      : d.status === 'processing' ? '<span class="tag tag-blue">解析中</span>'
+      : '<span class="tag tag-ember">失败</span>';
+    var sub = d.status === 'failed' && d.error ? '<div class="cell-sub" style="color:var(--ember)">' + CGx.esc(d.error) + '</div>' : '';
+    return '<tr data-status="' + d.status + '">' +
+      '<td><div class="entity"><span class="entity-mark">' + ({ DOCX: 'DOC', XLSX: 'XLS' }[d.type] || d.type) + '</span>' +
+      '<div><div class="cell-main">' + CGx.esc(d.name) + '</div>' + sub + '</div></div></td>' +
+      '<td class="t-right num fs-12">' + d.size + '</td>' +
+      '<td class="t-right num">' + (d.segments || '—') + '</td>' +
+      '<td>' + st + '</td>' +
+      '<td class="fs-12 faint nowrap">' + d.uploaded + '</td>' +
+      '<td class="t-right"><div class="row-actions always">' +
+      (d.status === 'failed'
+        ? '<button class="btn btn-sm" data-toast="已重新加入解析队列（演示）" data-perm="knowledge:update">重试</button>'
+        : '<a class="btn btn-sm" href="' + CGx.withView('knowledge-segments.html?id=1&doc=' + d.id) + '">分段</a>') +
+      '<button class="btn btn-sm" style="color:var(--ember)" data-demo-action data-title="删除文档" data-body="删除后该文档的分段会一并移除。" data-ok-text="删除" data-danger="true" data-done="删除请求已提交（演示）" data-perm="knowledge:delete">删除</button>' +
+      '</div></td></tr>';
+  }).join('');
+
+  document.getElementById('dropzone').addEventListener('click', function () {
+    CGx.toast('打开文件选择器（演示）');
+  });
+})();
+</script>
+</body>
+</html>

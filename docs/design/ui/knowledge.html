@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>知识库 · 辰光 Agent 平台</title>
+<link rel="stylesheet" href="assets/theme.css">
+</head>
+<body data-page="knowledge" data-perm="knowledge:list" data-title="知识库" data-scope="own">
+<div class="app">
+  <nav class="rail" id="rail" aria-label="全局导航"></nav>
+  <aside class="menu" id="sidebar" aria-label="模块导航"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+      <div class="page">
+
+        <div class="page-head">
+          <div>
+            <h1>知识库</h1>
+            <p class="subtitle">文档经解析、分段与向量化后供 Agent 检索。文档、分段与检索测试均继承所属知识库的归属。</p>
+          </div>
+          <div class="page-actions">
+            <button class="btn" data-toast="已触发全部知识库索引检查（演示）">检查索引</button>
+            <a class="btn btn-primary" href="knowledge-create.html" data-perm="knowledge:create">新建知识库</a>
+          </div>
+        </div>
+
+        <section class="stats">
+          <div class="stat">
+            <div class="label">知识库</div>
+            <div class="value"><span data-count="6">6</span><small>个</small></div>
+            <div class="delta">4 个就绪 · 1 个处理中</div>
+          </div>
+          <div class="stat">
+            <div class="label">文档总数</div>
+            <div class="value"><span data-count="585">585</span><small>份</small></div>
+            <div class="delta">失败 3 份待处理</div>
+          </div>
+          <div class="stat">
+            <div class="label">分段总数</div>
+            <div class="value"><span data-count="13370">13,370</span></div>
+            <div class="delta">平均每文档 22.9 段</div>
+          </div>
+          <div class="stat">
+            <div class="label">存储占用</div>
+            <div class="value"><span data-count="546">546</span><small>MB</small></div>
+            <div class="delta">MinIO · knowledge-docs</div>
+          </div>
+        </section>
+
+        <div class="filters mt-16">
+          <label class="field with-icon field-search">
+            <span class="sr-only">搜索知识库</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+            <input type="search" placeholder="搜索知识库名称或描述" data-filter-table="#kbTable">
+          </label>
+          <div class="chip-row">
+            <button class="chip is-on" data-chip-filter="#kbTable" data-value="">全部 <span class="n">6</span></button>
+            <button class="chip" data-chip-filter="#kbTable" data-value="ready">就绪 <span class="n">4</span></button>
+            <button class="chip" data-chip-filter="#kbTable" data-value="processing">处理中 <span class="n">1</span></button>
+            <button class="chip" data-chip-filter="#kbTable" data-value="warning">异常 <span class="n">1</span></button>
+          </div>
+          <div class="spacer"></div>
+          <span class="fs-12 faint">数据范围：<b style="color:var(--ink);font-weight:500" id="scopeText">全部</b></span>
+        </div>
+
+        <section class="panel">
+          <div class="panel-head"><h3>全部知识库 <span class="sub">共 6 个</span></h3><a class="link" href="knowledge-test.html?id=1">检索测试</a></div>
+          <div class="panel-body tight">
+            <div class="table-wrap">
+              <table class="table" id="kbTable">
+                <thead>
+                  <tr><th>知识库</th><th class="t-right">文档</th><th class="t-right">分段</th><th>Embedding</th><th class="t-right">存储</th><th>状态</th><th>创建人</th><th>更新时间</th><th class="t-right">操作</th></tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="panel-foot">
+            <span>文档解析失败时，可在详情页重试或删除</span>
+            <div class="pagination"><button class="pg" disabled>‹</button><button class="pg is-on">1</button><button class="pg" disabled>›</button></div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  document.querySelector('#kbTable tbody').innerHTML = CG.knowledgeBases.map(function (k) {
+    var status = k.status === 'ready' ? '<span class="tag tag-jade">就绪</span>'
+      : k.status === 'processing' ? '<span class="tag tag-blue">处理中</span>'
+      : '<span class="tag tag-amber">异常 2</span>';
+    return '<tr data-status="' + k.status + '" data-href="' + CGx.withView('knowledge-detail.html?id=' + k.id) + '">' +
+      '<td><div class="entity"><span class="entity-mark jade">' + CGx.esc(k.name.charAt(0)) + '</span>' +
+      '<div><div class="cell-main">' + CGx.esc(k.name) + '</div><div class="cell-sub">分块 ' + k.chunk + '</div></div></div></td>' +
+      '<td class="t-right num">' + k.docs + '</td>' +
+      '<td class="t-right num">' + CGx.fmtNum(k.segments) + '</td>' +
+      '<td><span class="code">' + CGx.esc(k.embedding) + '</span></td>' +
+      '<td class="t-right num fs-12">' + k.size + '</td>' +
+      '<td>' + status + '</td>' +
+      '<td class="fs-12 muted">' + CGx.esc(k.owner) + '</td>' +
+      '<td class="fs-12 faint nowrap">' + k.updated.slice(5, 16) + '</td>' +
+      '<td class="t-right"><div class="row-actions always">' +
+      '<a class="btn btn-sm" href="' + CGx.withView('knowledge-documents.html?id=' + k.id) + '">文档</a>' +
+      '<a class="btn btn-sm" href="' + CGx.withView('knowledge-test.html?id=' + k.id) + '">测试</a>' +
+      '<button class="btn btn-sm" style="color:var(--ember)" data-demo-action data-title="删除知识库" data-body="删除后 ' + k.docs + ' 份文档与其分段将一并移除，引用该知识库的 Agent 需要重新配置。" data-ok-text="删除" data-danger="true" data-done="删除请求已提交（演示）" data-perm="knowledge:delete">删除</button>' +
+      '</div></td></tr>';
+  }).join('');
+  var u = CGx.currentUser();
+  document.getElementById('scopeText').textContent = u.dataScope === 'all' ? '全部（管理员）' : u.dataScope === 'own' ? '仅本人创建' : '无';
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent 管理 · 辰光 Agent 平台</title>
+<link rel="stylesheet" href="assets/theme.css">
+</head>
+<body data-page="agents" data-perm="agent:list" data-title="Agent 管理" data-scope="own">
+<div class="app">
+  <nav class="rail" id="rail" aria-label="全局导航"></nav>
+  <aside class="menu" id="sidebar" aria-label="模块导航"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+      <div class="page">
+
+        <div class="page-head">
+          <div>
+            <h1>Agent 管理</h1>
+            <p class="subtitle">创建、发布与回滚 Agent。列表只展示当前数据范围内可见的 Agent，写操作会在服务端再次校验归属。</p>
+          </div>
+          <div class="page-actions">
+            <button class="btn" data-toast="已导出 12 个 Agent 配置（演示）">导出配置</button>
+            <a class="btn btn-primary" href="agent-create.html" data-perm="agent:create">新建 Agent</a>
+          </div>
+        </div>
+
+        <div class="filters">
+          <label class="field with-icon field-search">
+            <span class="sr-only">搜索 Agent</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+            <input type="search" placeholder="搜索名称、描述或负责人" data-filter-table="#agentTable">
+          </label>
+          <div class="chip-row" role="group" aria-label="按状态筛选">
+            <button class="chip is-on" data-chip-filter="#agentTable" data-value="">全部 <span class="n">12</span></button>
+            <button class="chip" data-chip-filter="#agentTable" data-value="published">已发布 <span class="n">7</span></button>
+            <button class="chip" data-chip-filter="#agentTable" data-value="draft">草稿 <span class="n">3</span></button>
+            <button class="chip" data-chip-filter="#agentTable" data-value="offline">已下线 <span class="n">2</span></button>
+          </div>
+          <div class="spacer"></div>
+          <label class="field select" style="width:auto">
+            <span class="sr-only">按类型筛选</span>
+            <select aria-label="按类型筛选">
+              <option>全部类型</option><option>对话型</option><option>工作流</option><option>RAG</option>
+            </select>
+          </label>
+          <button class="btn btn-sm" data-toast="已按更新时间倒序排列（演示）">最近更新</button>
+        </div>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h3>全部 Agent <span class="sub">共 12 个 · 已发布 7 个</span></h3>
+            <div class="row gap-8 fs-12 faint">
+              <span>数据范围：<b style="color:var(--ink);font-weight:500" id="scopeText">全部</b></span>
+            </div>
+          </div>
+          <div class="panel-body tight">
+            <div class="table-wrap">
+              <table class="table" id="agentTable">
+                <thead>
+                  <tr>
+                    <th>Agent</th>
+                    <th>类型</th>
+                    <th>模型</th>
+                    <th class="t-right">成功率</th>
+                    <th class="t-right">7 日调用</th>
+                    <th>版本</th>
+                    <th>创建人</th>
+                    <th>更新时间</th>
+                    <th class="t-right">操作</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="panel-foot">
+            <span>显示 1–12 条，共 12 条</span>
+            <div class="pagination">
+              <button class="pg" disabled aria-label="上一页">‹</button>
+              <button class="pg is-on">1</button>
+              <button class="pg" disabled aria-label="下一页">›</button>
+            </div>
+          </div>
+        </section>
+
+        <div class="modal-mask" id="deleteModal">
+          <div class="modal" role="dialog" aria-modal="true" aria-label="删除 Agent">
+            <div class="modal-head">
+              <h3>删除 Agent</h3>
+              <button class="icon-btn" data-close aria-label="关闭"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" width="17" height="17"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+            </div>
+            <div class="modal-body">
+              确认删除 <strong>智能客服助手</strong>？删除后其对话日志仍保留，但无法再通过接口调用。
+              <div class="notice amber mt-12">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 4 2.5 20h19L12 4Z"/><path d="M12 10v4M12 17.2v.2"/></svg>
+                <span>该 Agent 近 7 天有 42,311 次调用，建议先下线观察后再删除。</span>
+              </div>
+            </div>
+            <div class="modal-foot">
+              <button class="btn" data-close>取消</button>
+              <button class="btn btn-danger" data-close data-toast="删除请求已提交，服务端返回 200（演示）">确认删除</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  var rows = CG.agents.map(function (a) {
+    var status = a.status === 'published'
+      ? '<span class="tag tag-jade">已发布</span>'
+      : a.status === 'draft' ? '<span class="tag tag-slate">草稿</span>' : '<span class="tag tag-amber">已下线</span>';
+    var type = a.type === 'chat' ? '对话型' : a.type === 'rag' ? 'RAG' : '工作流';
+    var mark = a.type === 'chat' ? '' : a.type === 'rag' ? ' jade' : ' blue';
+    var rate = a.rate ? a.rate.toFixed(1) + '%' : '—';
+    var actions = '<div class="row-actions always">' +
+      '<a class="btn btn-sm" href="' + CGx.withView('agent-test.html?id=' + a.id) + '" data-perm="agent:test">测试</a>' +
+      '<button class="btn btn-sm" data-toast="编辑入口跳转至配置页（演示）" data-perm="agent:update">编辑</button>' +
+      '<button class="btn btn-sm" data-modal="#deleteModal" data-perm="agent:delete" style="color:var(--ember)">删除</button></div>';
+    return '<tr data-href="' + CGx.withView('agent-detail.html?id=' + a.id) + '" data-status="' + a.status + '">' +
+      '<td><div class="entity"><span class="entity-mark' + mark + '">' + CGx.esc(a.name.charAt(0)) + '</span>' +
+      '<div style="min-width:0"><div class="cell-main">' + CGx.esc(a.name) + ' ' + status + '</div>' +
+      '<div class="cell-sub ellipsis" style="max-width:260px">' + CGx.esc(a.desc) + '</div></div></div></td>' +
+      '<td class="nowrap fs-12 muted">' + type + '</td>' +
+      '<td class="nowrap fs-12">' + CGx.esc(a.model) + '</td>' +
+      '<td class="t-right num">' + rate + '</td>' +
+      '<td class="t-right num">' + CGx.fmtNum(a.calls) + '</td>' +
+      '<td class="fs-12 muted">' + a.version + '</td>' +
+      '<td class="fs-12 muted">' + CGx.esc(a.owner) + '</td>' +
+      '<td class="fs-12 faint nowrap">' + a.updated.slice(5, 16) + '</td>' +
+      '<td class="t-right">' + actions + '</td>' +
+      '</tr>';
+  });
+  document.querySelector('#agentTable tbody').innerHTML = rows.join('');
+
+  var u = CGx.currentUser();
+  document.getElementById('scopeText').textContent = u.dataScope === 'all' ? '全部（管理员）' : u.dataScope === 'own' ? '仅本人创建' : '无';
+  var q = CGx.param('q');
+  if (q) {
+    var input = document.querySelector('[data-filter-table]');
+    input.value = q;
+    input.dispatchEvent(new Event('input'));
+  }
+})();
+</script>
+</body>
+</html>

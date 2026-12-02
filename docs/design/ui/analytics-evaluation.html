@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>效果评估 · 辰光 Agent 平台</title>
+<link rel="stylesheet" href="assets/theme.css">
+</head>
+<body data-page="analytics" data-perm="analytics:evaluation" data-title="数据统计">
+<div class="app">
+  <nav class="rail" id="rail" aria-label="全局导航"></nav>
+  <aside class="menu" id="sidebar" aria-label="模块导航"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+      <div class="page">
+
+        <div class="page-head">
+          <div>
+            <h1>效果评估</h1>
+            <p class="subtitle">结合用户评价、引用可追溯性与人工标注计算综合评分，用于比较不同 Agent 与版本的表现。</p>
+          </div>
+          <div class="page-actions">
+            <div class="chip-row">
+              <button class="chip">近 7 天</button>
+              <button class="chip is-on">近 30 天</button>
+              <button class="chip">本季度</button>
+            </div>
+            <button class="btn" data-toast="评估报告已导出（演示）">导出报告</button>
+          </div>
+        </div>
+
+        <div class="tabs">
+          <a href="analytics-usage.html">用量</a>
+          <a href="analytics-costs.html">费用</a>
+          <a class="is-active" href="analytics-evaluation.html">效果评估</a>
+        </div>
+
+        <section class="stats">
+          <div class="stat"><div class="label">综合评分</div><div class="value"><span data-count="94.6">94.6</span><small>/ 100</small></div><div class="delta delta-up">较上周期 +1.2</div></div>
+          <div class="stat"><div class="label">回答准确率</div><div class="value"><span data-count="96.2">96.2</span><small>%</small></div><div class="delta">抽样 1,284 条</div></div>
+          <div class="stat"><div class="label">用户好评率</div><div class="value"><span data-count="88.4">88.4</span><small>%</small></div><div class="delta">差评 2.4% · 未评价 9.2%</div></div>
+          <div class="stat"><div class="label">引用覆盖率</div><div class="value"><span data-count="98.1">98.1</span><small>%</small></div><div class="delta">RAG 类 Agent</div></div>
+        </section>
+
+        <div class="grid grid-2-1 mt-16">
+          <section class="panel">
+            <div class="panel-head"><h3>评分维度</h3><span class="sub">满分 100</span></div>
+            <div class="panel-body">
+              <div class="bars">
+                <div class="bar-row"><span class="b-label">回答准确性</span><span class="bar-track"><span class="bar-fill" data-w="96.2" style="width:0"></span></span><span class="b-value">96.2</span></div>
+                <div class="bar-row"><span class="b-label">引用可追溯</span><span class="bar-track"><span class="bar-fill" data-w="98.1" style="width:0"></span></span><span class="b-value">98.1</span></div>
+                <div class="bar-row"><span class="b-label">任务完成率</span><span class="bar-track"><span class="bar-fill" data-w="91.4" style="width:0"></span></span><span class="b-value">91.4</span></div>
+                <div class="bar-row"><span class="b-label">语气得体度</span><span class="bar-track"><span class="bar-fill" data-w="95.3" style="width:0"></span></span><span class="b-value">95.3</span></div>
+                <div class="bar-row"><span class="b-label">时延达标率</span><span class="bar-track"><span class="bar-fill" data-w="92.8" style="width:0"></span></span><span class="b-value">92.8</span></div>
+              </div>
+              <div class="notice mt-16">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.2"/></svg>
+                <span>任务完成率是短板，主要受「工单分类器」优先级误判影响，建议补充训练样本或收紧输出约束。</span>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head"><h3>评分趋势</h3><span class="sub">近 8 周</span></div>
+            <div class="panel-body"><div class="chart" id="evalChart"></div></div>
+          </section>
+        </div>
+
+        <div class="grid grid-2-1 mt-16">
+          <section class="panel">
+            <div class="panel-head"><h3>按 Agent</h3><span class="sub">综合评分</span></div>
+            <div class="panel-body tight">
+              <table class="table table-compact">
+                <thead><tr><th>Agent</th><th class="t-right">评分</th><th class="t-right">样本</th><th class="t-right">环比</th><th>状态</th></tr></thead>
+                <tbody>
+                  <tr><td class="cell-main">智能客服助手</td><td class="t-right num">97.2</td><td class="t-right num">4,820</td><td class="t-right num" style="color:var(--jade-ink)">+1.2</td><td><span class="tag tag-jade">良好</span></td></tr>
+                  <tr><td class="cell-main">内部知识问答</td><td class="t-right num">96.4</td><td class="t-right num">3,120</td><td class="t-right num" style="color:var(--jade-ink)">+0.8</td><td><span class="tag tag-jade">良好</span></td></tr>
+                  <tr><td class="cell-main">合同审阅助手</td><td class="t-right num">94.1</td><td class="t-right num">1,260</td><td class="t-right num" style="color:var(--ember)">-0.4</td><td><span class="tag tag-amber">关注</span></td></tr>
+                  <tr><td class="cell-main">客户投诉摘要</td><td class="t-right num">92.8</td><td class="t-right num">980</td><td class="t-right num" style="color:var(--jade-ink)">+2.1</td><td><span class="tag tag-amber">关注</span></td></tr>
+                  <tr><td class="cell-main">工单分类器</td><td class="t-right num">90.6</td><td class="t-right num">1,460</td><td class="t-right num" style="color:var(--ember)">-1.3</td><td><span class="tag tag-ember">待优化</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="panel-foot"><span>评分 = 准确率 50% + 完成率 30% + 用户评价 20%</span></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head"><h3>待复核案例</h3><a class="link" href="conversations.html">查看对话</a></div>
+            <div class="panel-body tight">
+              <table class="table table-compact">
+                <thead><tr><th>案例</th><th>问题</th><th class="t-right">时间</th></tr></thead>
+                <tbody id="badCases"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  var weeks = [86, 88, 89, 91, 90, 92, 93, 94.6];
+  CGx.lineChart(document.getElementById('evalChart'), {
+    data: weeks.map(function (v, i) { return { x: 'W' + (i + 1), y: v }; }),
+    height: 210, label: '近 8 周综合评分', seriesName: '综合评分', yMin: 80
+  });
+
+  document.getElementById('badCases').innerHTML = CG.analytics.evaluation.badCases.map(function (c) {
+    return '<tr><td><span class="code">' + c.id + '</span><div class="cell-sub">' + CGx.esc(c.agent) + '</div></td>' +
+      '<td class="fs-12">' + CGx.esc(c.issue) + '</td>' +
+      '<td class="t-right fs-12 faint nowrap">' + c.time.slice(5) + '</td></tr>';
+  }).join('');
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>角色管理 · 辰光 Agent 平台</title>
+<link rel="stylesheet" href="assets/theme.css">
+</head>
+<body data-page="roles" data-perm="role:list" data-title="角色管理">
+<div class="app">
+  <nav class="rail" id="rail" aria-label="全局导航"></nav>
+  <aside class="menu" id="sidebar" aria-label="模块导航"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+      <div class="page">
+
+        <div class="page-head">
+          <div>
+            <h1>角色管理</h1>
+            <p class="subtitle">角色决定接口权限与数据范围。内置管理员角色权限固定为 <span class="code">*</span>，不可增减或删除。</p>
+          </div>
+          <div class="page-actions">
+            <a class="btn" href="permissions.html">权限目录</a>
+            <button class="btn btn-primary" data-modal="#createRoleModal" data-perm="role:create">新建角色</button>
+          </div>
+        </div>
+
+        <section class="panel">
+          <div class="panel-head"><h3>全部角色 <span class="sub">共 5 个 · 1 个系统内置</span></h3><span class="fs-12 faint">用户数来自实时统计</span></div>
+          <div class="panel-body tight">
+            <div class="table-wrap">
+              <table class="table" id="roleTable">
+                <thead><tr><th>角色</th><th>编码</th><th>数据范围</th><th class="t-right">用户数</th><th class="t-right">权限数</th><th>类型</th><th class="t-right">操作</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="panel-foot">
+            <span>删除角色前需先移除引用该角色的用户</span>
+            <span class="fs-12 faint">角色编码创建后不可修改</span>
+          </div>
+        </section>
+
+        <div class="grid grid-2 mt-16">
+          <section class="panel">
+            <div class="panel-head"><h3>数据范围 · 全部</h3><span class="sub">data_scope = all</span></div>
+            <div class="panel-body fs-13" style="line-height:1.9">
+              可读写全平台所有个人资源，不受 <span class="code">created_by</span> 限制。适用于系统管理员与审计岗位。
+              <ul class="mt-8" style="padding-left:16px;list-style:disc;color:var(--ink-soft)">
+                <li>可处理离职员工遗留的孤儿资源</li>
+                <li>不能绕过接口权限码，仍需显式授予</li>
+                <li>内置管理员固定为此范围</li>
+              </ul>
+            </div>
+          </section>
+          <section class="panel">
+            <div class="panel-head"><h3>数据范围 · 仅本人</h3><span class="sub">data_scope = own</span></div>
+            <div class="panel-body fs-13" style="line-height:1.9">
+              列表按 <span class="code">created_by = 当前用户ID</span> 过滤；访问他人资源统一返回 40401，避免枚举。
+              <ul class="mt-8" style="padding-left:16px;list-style:disc;color:var(--ink-soft)">
+                <li>子资源（文档、分段、版本）继承父资源归属</li>
+                <li>内置工具为平台共享，不受此范围限制</li>
+                <li>新建自定义角色默认采用此范围</li>
+              </ul>
+            </div>
+          </section>
+        </div>
+
+        <!-- 新建角色 -->
+        <div class="modal-mask" id="createRoleModal">
+          <div class="modal" role="dialog" aria-modal="true" aria-label="新建角色">
+            <div class="modal-head">
+              <h3>新建角色</h3>
+              <button class="icon-btn" data-close aria-label="关闭"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" width="17" height="17"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+            </div>
+            <div class="modal-body">
+              <div class="form-grid" style="grid-template-columns:82px minmax(0,1fr);gap:12px 14px">
+                <label class="f-label" style="text-align:left;padding-top:7px">名称</label>
+                <input class="input" placeholder="例如：数据分析师">
+                <label class="f-label" style="text-align:left;padding-top:7px">编码</label>
+                <input class="input" placeholder="例如：analyst" style="font-family:var(--font-code)">
+                <label class="f-label" style="text-align:left;padding-top:7px">描述</label>
+                <input class="input" placeholder="角色职责说明">
+                <label class="f-label" style="text-align:left;padding-top:7px">数据范围</label>
+                <div class="radio-cards" style="grid-template-columns:1fr 1fr">
+                  <label class="check" style="border:1px solid var(--jade);background:var(--jade-wash);border-radius:2px;padding:9px"><input type="radio" name="scope" checked><span>仅本人<span class="c-desc">默认，最小权限</span></span></label>
+                  <label class="check" style="border:1px solid var(--line-strong);border-radius:2px;padding:9px"><input type="radio" name="scope"><span>全部<span class="c-desc">需操作者自身为全部</span></span></label>
+                </div>
+              </div>
+              <div class="notice amber mt-12">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 4 2.5 20h19L12 4Z"/><path d="M12 10v4M12 17.2v.2"/></svg>
+                <span>非超管创建角色时，所选权限必须是自身权限的子集，数据范围不得高于自身。</span>
+              </div>
+            </div>
+            <div class="modal-foot">
+              <button class="btn" data-close>取消</button>
+              <button class="btn btn-primary" data-close data-toast="角色已创建（演示）">创建角色</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 分配权限 -->
+        <div class="modal-mask" id="permModal">
+          <div class="modal wide" role="dialog" aria-modal="true" aria-label="分配权限">
+            <div class="modal-head">
+              <h3>分配权限 <span class="fs-12 faint" id="permRole">运营人员</span></h3>
+              <button class="icon-btn" data-close aria-label="关闭"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" width="17" height="17"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+            </div>
+            <div class="modal-body" style="max-height:52vh">
+              <div id="permGroups" class="stack"></div>
+            </div>
+            <div class="modal-foot">
+              <span class="fs-12 faint" style="margin-right:auto" id="permHint">修改后下一次请求即生效</span>
+              <button class="btn" data-close>取消</button>
+              <button class="btn btn-primary" data-close data-toast="权限已保存（演示）">保存权限</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  var scopeText = { all: '<span class="tag tag-amber no-dot">全部</span>', own: '<span class="tag tag-blue no-dot">仅本人</span>', none: '<span class="tag tag-slate no-dot">无</span>' };
+  document.querySelector('#roleTable tbody').innerHTML = CG.roles.map(function (r) {
+    var locked = r.system;
+    return '<tr>' +
+      '<td><div class="cell-main">' + CGx.esc(r.name) + (locked ? ' <span class="tag tag-amber no-dot" style="margin-left:4px">内置</span>' : '') + '</div><div class="cell-sub ellipsis" style="max-width:300px">' + CGx.esc(r.desc) + '</div></td>' +
+      '<td><span class="code">' + r.code + '</span></td>' +
+      '<td>' + scopeText[r.scope] + '</td>' +
+      '<td class="t-right num">' + r.users + '</td>' +
+      '<td class="t-right num">' + (locked ? '全部（*）' : r.perms) + '</td>' +
+      '<td>' + (locked ? '<span class="tag tag-amber no-dot">系统</span>' : '<span class="tag tag-slate no-dot">自定义</span>') + '</td>' +
+      '<td class="t-right"><div class="row-actions always">' +
+      '<button class="btn btn-sm" data-perms="' + r.id + '">权限</button>' +
+      '<button class="btn btn-sm" ' + (locked ? 'disabled title="系统角色不可修改编码"' : '') + ' data-toast="编辑角色（演示）" data-perm="role:update">编辑</button>' +
+      '<button class="btn btn-sm" style="color:var(--ember)" ' + (locked || r.users > 0 ? 'disabled title="' + (locked ? '系统角色不可删除' : '仍有 ' + r.users + ' 个用户引用') + '"' : '') + ' data-demo-action data-title="删除角色" data-body="确认删除「' + r.name + '」？" data-ok-text="删除" data-danger="true" data-done="删除请求已提交（演示）" data-perm="role:delete">删除</button>' +
+      '</div></td></tr>';
+  }).join('');
+
+  function openPerms(roleId) {
+    var role = CG.roles.filter(function (r) { return r.id === +roleId; })[0];
+    document.getElementById('permRole').textContent = role.name;
+    var locked = role.system;
+    document.getElementById('permHint').textContent = locked ? '系统角色权限固定为全部，不可修改' : '修改后下一次请求即生效';
+    var groups = {};
+    CG.permissionDefs.forEach(function (p) {
+      (groups[p.resource] = groups[p.resource] || []).push(p);
+    });
+    document.getElementById('permGroups').innerHTML = Object.keys(groups).map(function (res) {
+      return '<div><div class="fs-12 faint" style="margin-bottom:6px">' + res + '</div><div class="check-list">' +
+        groups[res].map(function (p) {
+          var checked = locked || CG.operatorPermissions.indexOf(p.code) > -1;
+          return '<label class="check"><input type="checkbox" ' + (checked ? 'checked' : '') + ' ' + (locked ? 'disabled' : '') + '><span>' + CGx.esc(p.name) + '<span class="c-desc">' + p.code + '</span></span></label>';
+        }).join('') + '</div></div>';
+    }).join('');
+    document.getElementById('permModal').classList.add('is-open');
+  }
+  document.querySelectorAll('[data-perms]').forEach(function (b) {
+    b.addEventListener('click', function () { openPerms(b.dataset.perms); });
+  });
+})();
+</script>
+</body>
+</html>

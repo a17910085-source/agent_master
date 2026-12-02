@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>智能客服助手 · 辰光 Agent 平台</title>
+<link rel="stylesheet" href="assets/theme.css">
+</head>
+<body data-page="agents" data-perm="agent:list" data-title="Agent 详情" data-scope="own">
+<div class="app">
+  <nav class="rail" id="rail" aria-label="全局导航"></nav>
+  <aside class="menu" id="sidebar" aria-label="模块导航"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+      <div class="page">
+        <a class="back-link" href="agents.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+          Agent 管理
+        </a>
+
+        <div class="page-head detail-head">
+          <div>
+            <div class="title-row">
+              <h1 id="agentName">智能客服助手</h1>
+              <span class="tag tag-jade" id="statusTag">已发布</span>
+              <span class="tag tag-slate no-dot" id="versionTag">v2.3</span>
+            </div>
+            <p class="subtitle" id="agentDesc">面向官网访客的售前咨询与常见问题应答，接入产品手册知识库。</p>
+            <div class="meta-line mt-8">
+              <span class="m">对话型</span>
+              <span class="m">GPT-4o</span>
+              <span class="m">创建人 陈曦</span>
+              <span class="m">更新于 2026-11-30 18:20</span>
+              <span class="m"><span class="code">agent:list</span></span>
+            </div>
+          </div>
+          <div class="page-actions">
+            <a class="btn" href="#" id="testLink" data-perm="agent:test">测试对话</a>
+            <button class="btn" data-toast="已进入编辑模式（演示）" data-perm="agent:update">编辑配置</button>
+            <button class="btn btn-primary" data-demo-action data-title="下线 Agent" data-body="下线后接口立即停止对外服务，已有会话保留。确认下线「智能客服助手」？" data-ok-text="确认下线" data-done="已下线（演示）" data-perm="agent:publish">下线</button>
+            <button class="btn btn-danger" data-demo-action data-title="删除 Agent" data-body="删除后不可恢复，近 7 天调用 42,311 次。确认删除？" data-ok-text="删除" data-danger="true" data-done="删除请求已提交（演示）" data-perm="agent:delete">删除</button>
+          </div>
+        </div>
+
+        <div class="tabs" role="tablist">
+          <a class="is-active" href="#">概览</a>
+          <a href="#" data-toast="配置页在本原型中合并于概览展示">配置</a>
+          <a href="agent-versions.html?id=1">版本历史 <span class="badge">4</span></a>
+          <a href="agent-monitor.html?id=1">运行监控</a>
+        </div>
+
+        <div class="grid grid-2-1">
+          <div class="stack" style="gap:14px">
+            <section class="panel">
+              <div class="panel-head">
+                <h3>运行概览 <span class="sub">近 7 天</span></h3>
+                <div class="chart-legend"><span class="key"><i class="swatch" style="color:var(--series-3);background:currentColor"></i>调用量</span></div>
+              </div>
+              <div class="panel-body">
+                <div class="stats" style="border:0;border-bottom:1px solid var(--line);margin:-16px -16px 16px;border-radius:0">
+                  <div class="stat" style="padding-left:0">
+                    <div class="label">调用量</div>
+                    <div class="value" style="font-size:24px"><span data-count="42311">42,311</span></div>
+                    <div class="delta delta-up">较上周 +8.2%</div>
+                  </div>
+                  <div class="stat">
+                    <div class="label">成功率</div>
+                    <div class="value" style="font-size:24px"><span data-count="98.6">98.6</span><small>%</small></div>
+                    <div class="delta">失败 592 次</div>
+                  </div>
+                  <div class="stat">
+                    <div class="label">P95 时延</div>
+                    <div class="value" style="font-size:24px"><span data-count="2.4">2.4</span><small>s</small></div>
+                    <div class="delta delta-up">较上周 -0.3s</div>
+                  </div>
+                  <div class="stat">
+                    <div class="label">平均 Token</div>
+                    <div class="value" style="font-size:24px"><span data-count="682">682</span></div>
+                    <div class="delta">输入 420 · 输出 262</div>
+                  </div>
+                </div>
+                <div class="chart" id="agentTrend"></div>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-head"><h3>配置摘要</h3><span class="sub">发布快照 v2.3</span></div>
+              <div class="panel-body">
+                <div class="form-grid" style="grid-template-columns:110px minmax(0,1fr);gap:14px 18px">
+                  <span class="f-label" style="text-align:left;padding-top:0">系统提示词</span>
+                  <div>
+                    <pre class="code" style="display:block;white-space:pre-wrap;padding:12px;line-height:1.8;font-family:var(--font-ui);font-size:13px;color:var(--ink)">你是辰光科技的智能客服助手。回答需基于知识库检索结果，不确定时明确说明并引导用户转人工。语气专业、简洁，单次回答不超过 200 字。</pre>
+                  </div>
+                  <span class="f-label" style="text-align:left;padding-top:0">模型参数</span>
+                  <div class="row gap-12 wrap fs-12">
+                    <span class="code">temperature=0.3</span>
+                    <span class="code">top_p=0.9</span>
+                    <span class="code">max_tokens=1024</span>
+                  </div>
+                  <span class="f-label" style="text-align:left;padding-top:0">知识检索</span>
+                  <div class="fs-13">
+                    <a class="link" href="knowledge-detail.html?id=1">产品手册知识库</a>
+                    <span class="muted fs-12">· Top K 4 · 阈值 0.68 · 引用出处开启</span>
+                  </div>
+                  <span class="f-label" style="text-align:left;padding-top:0">工具</span>
+                  <div class="row gap-8 wrap">
+                    <span class="tag tag-slate no-dot">网页检索</span>
+                    <span class="tag tag-slate no-dot">工单创建</span>
+                    <a class="link" href="tools.html">管理工具</a>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-head">
+                <h3>最近对话 <span class="sub">按 Agent 归属过滤</span></h3>
+                <a class="link" href="conversations.html">全部对话</a>
+              </div>
+              <div class="panel-body tight">
+                <table class="table table-compact">
+                  <thead><tr><th>用户</th><th>渠道</th><th class="t-right">轮次</th><th class="t-right">时延</th><th>评价</th><th class="t-right">时间</th></tr></thead>
+                  <tbody id="recentBody"></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+
+          <aside class="stack" style="gap:14px">
+            <section class="panel">
+              <div class="panel-head"><h3>状态与归属</h3></div>
+              <div class="panel-body">
+                <dl class="kv">
+                  <dt>当前状态</dt><dd><span class="tag tag-jade">已发布</span></dd>
+                  <dt>版本</dt><dd class="num">v2.3 <span class="faint fs-12">（2026-11-30 发布）</span></dd>
+                  <dt>创建人</dt><dd>陈曦 <span class="faint fs-12">（ID 1）</span></dd>
+                  <dt>数据范围</dt><dd>own · 仅本人可见</dd>
+                  <dt>创建时间</dt><dd class="num">2026-03-22 10:14</dd>
+                  <dt>更新时间</dt><dd class="num">2026-11-30 18:20</dd>
+                </dl>
+                <div class="notice mt-12">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.2"/></svg>
+                  <span>其他运营人员直接访问本页 URL 时，会收到 <b>40401 资源不存在或无权访问</b>。</span>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-head"><h3>发布信息</h3><a class="link" href="agent-versions.html?id=1">版本历史</a></div>
+              <div class="panel-body">
+                <div class="timeline">
+                  <div class="tl-item is-current">
+                    <div class="tl-time">2026-11-30 18:20 · 陈曦</div>
+                    <div class="tl-title">v2.3 已发布</div>
+                    <div class="tl-desc">补充退款政策问答，调整兜底话术</div>
+                  </div>
+                  <div class="tl-item">
+                    <div class="tl-time">2026-11-18 11:02 · 陈曦</div>
+                    <div class="tl-title">v2.2 已归档</div>
+                    <div class="tl-desc">接入网页检索工具</div>
+                  </div>
+                  <div class="tl-item">
+                    <div class="tl-time">2026-11-06 16:40 · 张伟</div>
+                    <div class="tl-title">v2.1 已归档</div>
+                    <div class="tl-desc">知识库召回阈值 0.72 → 0.68</div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-body">
+                <button class="btn w-100" data-toast="已复制 Agent ID：1（演示）">复制 Agent ID</button>
+              </div>
+            </section>
+          </aside>
+        </div>
+
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  var id = parseInt(CGx.param('id', '1'), 10);
+  var agent = CG.agents.filter(function (a) { return a.id === id; })[0] || CG.agents[0];
+  document.title = agent.name + ' · 辰光 Agent 平台';
+  document.getElementById('agentName').textContent = agent.name;
+  document.getElementById('agentDesc').textContent = agent.desc;
+  document.getElementById('versionTag').textContent = agent.version;
+  var statusMap = { published: ['已发布', 'tag-jade'], draft: ['草稿', 'tag-slate'], offline: ['已下线', 'tag-amber'] };
+  var st = statusMap[agent.status];
+  document.getElementById('statusTag').textContent = st[0];
+  document.getElementById('statusTag').className = 'tag ' + st[1];
+  document.getElementById('testLink').href = CGx.withView('agent-test.html?id=' + agent.id);
+
+  var week = [{ x: '11-25', y: 5120 }, { x: '11-26', y: 5480 }, { x: '11-27', y: 5640 }, { x: '11-28', y: 4920 }, { x: '11-29', y: 4810 }, { x: '11-30', y: 6120 }, { x: '12-01', y: 4231 }];
+  CGx.lineChart(document.getElementById('agentTrend'), { data: week, height: 190, label: 'Agent 近 7 天调用趋势', seriesName: '调用量' });
+
+  var conv = CG.conversations.filter(function (c) { return c.agent === '智能客服助手'; }).slice(0, 5);
+  document.getElementById('recentBody').innerHTML = conv.map(function (c) {
+    var sat = c.satisfied === 'good' ? '<span class="tag tag-jade">好评</span>' : c.satisfied === 'bad' ? '<span class="tag tag-ember">差评</span>' : '<span class="tag tag-slate no-dot">未评价</span>';
+    return '<tr data-href="' + CGx.withView('conversation-detail.html?id=' + c.id) + '">' +
+      '<td>' + CGx.esc(c.user) + '</td><td class="fs-12 muted">' + c.channel + '</td>' +
+      '<td class="t-right num">' + c.turns + '</td><td class="t-right num">' + c.latency + 's</td>' +
+      '<td>' + sat + '</td><td class="t-right fs-12 faint">' + c.time.slice(5) + '</td></tr>';
+  }).join('');
+})();
+</script>
+</body>
+</html>

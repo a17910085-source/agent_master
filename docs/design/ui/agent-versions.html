@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>版本历史 · 智能客服助手</title>
+<link rel="stylesheet" href="assets/theme.css">
+</head>
+<body data-page="agents" data-perm="agent:list" data-title="版本历史" data-scope="own">
+<div class="app">
+  <nav class="rail" id="rail" aria-label="全局导航"></nav>
+  <aside class="menu" id="sidebar" aria-label="模块导航"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+      <div class="page">
+        <a class="back-link" href="agent-detail.html?id=1">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+          智能客服助手
+        </a>
+
+        <div class="page-head">
+          <div>
+            <h1>版本历史</h1>
+            <p class="subtitle">每次发布都会生成一份配置快照。回滚会把历史版本重新发布为新版本，不会删除已有记录。</p>
+          </div>
+          <div class="page-actions">
+            <a class="btn" href="#compare">版本对比</a>
+            <button class="btn btn-primary" data-toast="已创建 v2.4 草稿（演示）" data-perm="agent:update">基于当前版本新建</button>
+          </div>
+        </div>
+
+        <div class="notice mb-12" style="margin-bottom:14px">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3 5 6v6c0 4.2 3 7.4 7 9 4-1.6 7-4.8 7-9V6l-7-3Z"/></svg>
+          <span>当前线上版本为 <b>v2.3</b>，发布于 2026-11-30 18:20。回滚操作需要 <span class="code">agent:rollback</span> 权限，并对数据范围做归属校验。</span>
+        </div>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h3>全部版本 <span class="sub">共 4 个</span></h3>
+            <div class="chip-row">
+              <button class="chip is-on">全部</button>
+              <button class="chip">已发布</button>
+              <button class="chip">已归档</button>
+            </div>
+          </div>
+          <div class="panel-body tight">
+            <div class="table-wrap">
+              <table class="table" id="versionTable">
+                <thead>
+                  <tr><th>版本</th><th>状态</th><th>变更说明</th><th>发布人</th><th class="t-right">该版本调用</th><th>发布时间</th><th class="t-right">操作</th></tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="panel-foot">
+            <span>回滚记录会写入审计日志（P1）</span>
+            <a class="link" href="agent-monitor.html?id=1">查看运行监控</a>
+          </div>
+        </section>
+
+        <section class="panel mt-16" id="compare">
+          <div class="panel-head">
+            <h3>版本对比</h3>
+            <div class="row gap-8">
+              <select class="select" style="width:112px" aria-label="基准版本"><option>v2.2</option><option>v2.1</option><option>v2.0</option></select>
+              <span class="faint">对比</span>
+              <select class="select" style="width:112px" aria-label="目标版本"><option>v2.3（当前）</option><option>v2.2</option></select>
+            </div>
+          </div>
+          <div class="panel-body tight">
+            <table class="table table-compact">
+              <thead><tr><th>配置项</th><th>v2.2</th><th>v2.3（当前）</th><th>变化</th></tr></thead>
+              <tbody>
+                <tr><td class="cell-main">模型</td><td class="fs-13">GPT-4o</td><td class="fs-13">GPT-4o</td><td><span class="tag tag-slate no-dot">未变</span></td></tr>
+                <tr><td class="cell-main">温度 / Top P</td><td class="fs-13 num">0.30 / 0.90</td><td class="fs-13 num">0.30 / 0.90</td><td><span class="tag tag-slate no-dot">未变</span></td></tr>
+                <tr><td class="cell-main">系统提示词</td><td class="fs-13 num">412 字</td><td class="fs-13 num">486 字</td><td><span class="tag tag-jade no-dot">+74 字</span></td></tr>
+                <tr><td class="cell-main">知识检索阈值</td><td class="fs-13 num">0.68</td><td class="fs-13 num">0.68</td><td><span class="tag tag-slate no-dot">未变</span></td></tr>
+                <tr><td class="cell-main">工具</td><td class="fs-13">网页检索、工单创建</td><td class="fs-13">网页检索、工单创建</td><td><span class="tag tag-slate no-dot">未变</span></td></tr>
+                <tr><td class="cell-main">兜底话术</td><td class="fs-13">精简版</td><td class="fs-13">补充退款政策与转人工引导</td><td><span class="tag tag-amber no-dot">已修改</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="panel-foot"><span>对比基于配置快照，不含知识库文档内容的变化</span><span class="fs-12 faint">发布即快照</span></div>
+        </section>
+
+        <div class="modal-mask" id="rollbackModal">
+          <div class="modal" role="dialog" aria-modal="true" aria-label="回滚版本">
+            <div class="modal-head">
+              <h3>回滚到历史版本</h3>
+              <button class="icon-btn" data-close aria-label="关闭"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" width="17" height="17"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+            </div>
+            <div class="modal-body">
+              将把 <strong>v2.1</strong> 的配置重新发布为 <strong>v2.4</strong>，线上流量会在保存后立即使用新快照。
+              <div class="notice amber mt-12">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 4 2.5 20h19L12 4Z"/><path d="M12 10v4M12 17.2v.2"/></svg>
+                <span>v2.2 起接入了网页检索工具，回滚到 v2.1 会同时移除该工具。</span>
+              </div>
+            </div>
+            <div class="modal-foot">
+              <button class="btn" data-close>取消</button>
+              <button class="btn btn-primary" data-close data-toast="已回滚，当前版本 v2.4（演示）">确认回滚</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  document.querySelector('#versionTable tbody').innerHTML = CG.agentVersions.map(function (v) {
+    return '<tr>' +
+      '<td><span class="entity-mark' + (v.current ? ' jade' : '') + '" style="width:auto;min-width:52px;padding:0 8px">' + v.version + '</span></td>' +
+      '<td>' + (v.current ? '<span class="tag tag-jade">当前线上</span>' : '<span class="tag tag-slate no-dot">已归档</span>') + '</td>' +
+      '<td class="fs-13">' + CGx.esc(v.note) + '</td>' +
+      '<td class="fs-12 muted">' + CGx.esc(v.author) + '</td>' +
+      '<td class="t-right num">' + CGx.fmtNum(v.calls) + '</td>' +
+      '<td class="fs-12 faint nowrap">' + v.time + '</td>' +
+      '<td class="t-right"><div class="row-actions" style="opacity:1">' +
+      '<button class="btn btn-sm" data-toast="查看 v' + v.version.slice(1) + ' 配置快照（演示）">查看</button>' +
+      (v.current ? '<button class="btn btn-sm" disabled>回滚</button>' : '<button class="btn btn-sm" data-modal="#rollbackModal" data-perm="agent:rollback">回滚</button>') +
+      '</div></td></tr>';
+  }).join('');
+})();
+</script>
+</body>
+</html>

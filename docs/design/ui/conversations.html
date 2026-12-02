@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>对话日志 · 辰光 Agent 平台</title>
+<link rel="stylesheet" href="assets/theme.css">
+</head>
+<body data-page="conversations" data-perm="conversation:list" data-title="对话日志">
+<div class="app">
+  <nav class="rail" id="rail" aria-label="全局导航"></nav>
+  <aside class="menu" id="sidebar" aria-label="模块导航"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+      <div class="page">
+
+        <div class="page-head">
+          <div>
+            <h1>对话日志</h1>
+            <p class="subtitle">对话是派生资源，归属继承所属 Agent。范围为 own 的用户只能看到自己 Agent 产生的对话。</p>
+          </div>
+          <div class="page-actions">
+            <span class="tag tag-amber no-dot" style="margin-right:4px">P1 模块</span>
+            <button class="btn" data-toast="导出任务已创建，可在下载中心查看（演示）" data-perm="conversation:export">导出</button>
+            <button class="btn" data-toast="已按最近 7 天筛选（演示）">最近 7 天</button>
+          </div>
+        </div>
+
+        <section class="stats">
+          <div class="stat"><div class="label">今日会话</div><div class="value"><span data-count="1842">1,842</span></div><div class="delta delta-up">较昨日 +9.6%</div></div>
+          <div class="stat"><div class="label">平均轮次</div><div class="value"><span data-count="4.2">4.2</span><small>轮</small></div><div class="delta">最长 18 轮</div></div>
+          <div class="stat"><div class="label">平均时延</div><div class="value"><span data-count="1.82">1.82</span><small>s</small></div><div class="delta delta-up">较上周 -0.12s</div></div>
+          <div class="stat"><div class="label">差评率</div><div class="value"><span data-count="2.4">2.4</span><small>%</small></div><div class="delta">主要来自耗时过长</div></div>
+        </section>
+
+        <div class="filters mt-16">
+          <label class="field with-icon field-search">
+            <span class="sr-only">搜索会话</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+            <input type="search" placeholder="搜索会话 ID、用户或 Agent" data-filter-table="#convTable">
+          </label>
+          <label class="field select" style="width:auto">
+            <span class="sr-only">按 Agent 筛选</span>
+            <select aria-label="按 Agent 筛选"><option>全部 Agent</option><option>智能客服助手</option><option>内部知识问答</option><option>合同审阅助手</option></select>
+          </label>
+          <div class="chip-row">
+            <button class="chip is-on" data-chip-filter="#convTable" data-value="">全部</button>
+            <button class="chip" data-chip-filter="#convTable" data-value="success">成功</button>
+            <button class="chip" data-chip-filter="#convTable" data-value="failed">失败</button>
+          </div>
+          <div class="spacer"></div>
+          <span class="fs-12 faint">仅展示可访问的对话，总数同步过滤</span>
+        </div>
+
+        <section class="panel">
+          <div class="panel-head"><h3>会话列表 <span class="sub">共 12 条 · 本页 12 条</span></h3><a class="link" href="analytics-usage.html">用量统计</a></div>
+          <div class="panel-body tight">
+            <div class="table-wrap">
+              <table class="table" id="convTable">
+                <thead>
+                  <tr><th>会话</th><th>Agent</th><th>用户 / 渠道</th><th class="t-right">轮次</th><th class="t-right">Tokens</th><th class="t-right">首字时延</th><th>状态</th><th>评价</th><th class="t-right">时间</th></tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="panel-foot">
+            <span>显示 1–12 条，共 12 条</span>
+            <div class="pagination"><button class="pg" disabled>‹</button><button class="pg is-on">1</button><button class="pg" disabled>›</button></div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  document.querySelector('#convTable tbody').innerHTML = CG.conversations.map(function (c) {
+    var status = c.status === 'success' ? '<span class="tag tag-jade">成功</span>' : '<span class="tag tag-ember">失败</span>';
+    var sat = c.satisfied === 'good' ? '<span class="tag tag-jade no-dot">好评</span>'
+      : c.satisfied === 'bad' ? '<span class="tag tag-ember no-dot">差评</span>' : '<span class="faint fs-12">未评价</span>';
+    return '<tr data-status="' + c.status + '" data-href="' + CGx.withView('conversation-detail.html?id=' + c.id) + '">' +
+      '<td><span class="code">s-' + String(8800 + c.id) + '</span></td>' +
+      '<td class="fs-13">' + CGx.esc(c.agent) + '</td>' +
+      '<td><div class="cell-main">' + CGx.esc(c.user) + '</div><div class="cell-sub">' + c.channel + '</div></td>' +
+      '<td class="t-right num">' + c.turns + '</td>' +
+      '<td class="t-right num">' + CGx.fmtNum(c.tokens) + '</td>' +
+      '<td class="t-right num">' + c.latency + 's</td>' +
+      '<td>' + status + '</td>' +
+      '<td>' + sat + '</td>' +
+      '<td class="t-right fs-12 faint nowrap">' + c.time.slice(5) + '</td></tr>';
+  }).join('');
+})();
+</script>
+</body>
+</html>
