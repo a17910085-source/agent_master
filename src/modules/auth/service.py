@@ -8,7 +8,6 @@ from src.core.exceptions import BizException
 from src.utils.password_utils import verify_password
 from src.utils.jwt_utils import encode_jwt
 from datetime import datetime, timezone
-from loguru import logger
 
 
 # 未来推荐，每个svc 注入 db: AsyncSession 和 redis: Redis
@@ -42,12 +41,14 @@ class AuthService:
         user.last_login = datetime.now()
         await self.user_repo.update(user)
 
-        # 4. 生成token: 强制必须 sub 是str
-        payload = {"sub": str(user.id), "username": user.username, "email": user.email}
+        # 4. 生成token：只放身份信息与 token 版本，不写角色/权限（权限实时生效）
+        payload = {
+            "sub": str(user.id),
+            "ver": int(getattr(user, "token_version", 0) or 0),
+            "username": user.username,
+            "email": user.email,
+        }
 
         token = encode_jwt(payload)
-        logger.info(f"生成token: {token}")
-
-
 
         return TokenResponse(access_token=token)

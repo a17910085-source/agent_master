@@ -9,6 +9,8 @@ from src.modules.prompt.schema import (
     PromptCreate, PromptUpdate, PromptRead,
     PromptVersionRead, PublishRequest, RollbackRequest,
 )
+from src.rbac.context import AuthContext
+from src.rbac.scope import current_owner_id, ensure_owner, owner_id_of
 
 
 class PromptService:
@@ -30,7 +32,12 @@ class PromptService:
             created_by=prompt.created_by,
         )
 
-    async def create_prompt(self, data: PromptCreate, current_user: str = None) -> PromptRead:
+    async def _get_owned(self, prompt_id: int, ctx: AuthContext, action: str = "read") -> Prompt:
+        prompt = await self.repo.get_by_id(prompt_id)
+        ensure_owner(prompt, ctx, "prompt", action)
+        return prompt
+
+    async def create_prompt(self, data: PromptCreate, ctx: AuthContext) -> PromptRead:
         prompt = Prompt(
             name=data.name,
             description=data.description,
@@ -40,23 +47,22 @@ class PromptService:
             variables=[v.model_dump() for v in data.variables],
             version="v0.1",
             status="draft",
-            created_by=current_user,
+            created_by=owner_id_of(ctx.user),
         )
         prompt = await self.repo.create(prompt)
         return self._to_read(prompt)
 
-    async def get_prompt(self, prompt_id: int) -> PromptRead:
-        prompt = await self.repo.get_by_id(prompt_id)
-        if not prompt:
-            raise BizException(code=42001, message="Prompt 不存在")
+    async def get_prompt(self, prompt_id: int, ctx: AuthContext) -> PromptRead:
+        prompt = await self._get_owned(prompt_id, ctx)
         return self._to_read(prompt)
 
-    async def list_prompts(self, params: PageParams) -> PageResult[PromptRead]:
-        """分页查询 Prompt 列表"""
+    async def list_prompts(self, params: PageParams, ctx: AuthContext) -> PageResult[PromptRead]:
+        """分页查询 Prompt 列表；own 范围在 SQL 层过滤。"""
         items, total = await self.repo.search_page(
             offset=params.offset,
             limit=params.page_size,
             keyword=params.keyword,
+            owner_id=current_owner_id(ctx),
         )
         return PageResult(
             items=[self._to_read(p) for p in items],
@@ -65,10 +71,8 @@ class PromptService:
             page_size=params.page_size,
         )
 
-    async def update_prompt(self, prompt_id: int, data: PromptUpdate) -> PromptRead:
-        prompt = await self.repo.get_by_id(prompt_id)
-        if not prompt:
-            raise BizException(code=42001, message="Prompt 不存在")
+    async def update_prompt(self, prompt_id: int, data: PromptUpdate, ctx: AuthContext) -> PromptRead:
+        prompt = await self._get_owned(prompt_id, ctx, "update")
 
         if data.name is not None:
             prompt.name = data.name
@@ -86,19 +90,13 @@ class PromptService:
         prompt = await self.repo.update(prompt)
         return self._to_read(prompt)
 
-    async def delete_prompt(self, prompt_id: int) -> None:
-        prompt = await self.repo.get_by_id(prompt_id)
-        if not prompt:
-            raise BizException(code=42001, message="Prompt 不存在")
-        await self.repo.delete_by_id(prompt_id)
+    async def delete_prompt(self, prompt_id: int, ctx: AuthContext) -> None:
+        prompt = await self._get_owned(prompt_id, ctx, "delete")
+        await self.repo.delete_by_id(prompt.id)
 
-    async def publish(
-        self, prompt_id: int, data: PublishRequest, current_user: str = None
-    ) -> PromptRead:
+    async def publish(self, prompt_id: int, data: PublishRequest, ctx: AuthContext) -> PromptRead:
         """发布新版本"""
-        prompt = await self.repo.get_by_id(prompt_id)
-        if not prompt:
-            raise BizException(code=42001, message="Prompt 不存在")
+        prompt = await self._get_owned(prompt_id, ctx, "publish")
 
         # 1. 计算新版本号
         new_version = self._next_version(prompt.version)
@@ -113,7 +111,7 @@ class PromptService:
             content=prompt.content,
             changelog=data.changelog,
             is_current=True,
-            published_by=current_user,
+            published_by=owner_id_of(ctx.user),
             published_at=datetime.now(),
         )
         await self.version_repo.create(version)
@@ -125,16 +123,15 @@ class PromptService:
 
         return self._to_read(prompt)
 
-    async def get_versions(self, prompt_id: int) -> list[PromptVersionRead]:
-        """获取版本列表"""
+    async def get_versions(self, prompt_id: int, ctx: AuthContext) -> list[PromptVersionRead]:
+        """获取版本列表（继承父资源归属）"""
+        await self._get_owned(prompt_id, ctx)
         versions = await self.version_repo.get_versions_by_prompt(prompt_id)
         return [PromptVersionRead.model_validate(v) for v in versions]
 
-    async def rollback(self, prompt_id: int, data: RollbackRequest) -> PromptRead:
+    async def rollback(self, prompt_id: int, data: RollbackRequest, ctx: AuthContext) -> PromptRead:
         """回滚到指定版本"""
-        prompt = await self.repo.get_by_id(prompt_id)
-        if not prompt:
-            raise BizException(code=42001, message="Prompt 不存在")
+        prompt = await self._get_owned(prompt_id, ctx, "rollback")
 
         # 1. 查找目标版本
         target_version = await self.version_repo.get_by_id(data.version_id)

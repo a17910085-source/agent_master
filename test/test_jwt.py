@@ -19,9 +19,11 @@ def test_verify_jwt():
     assert payload2["username"] == "leifengyang"
 
 def test_my_token():
-    token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjIsInVzZXJuYW1lIjoibGVpZmVuZ3lhbmciLCJlbWFpbCI6ImxmeUBleGFtcGxlLmNvbSIsImV4cCI6MTc3Mzc1NDkyNiwiaWF0IjoxNzczNzUzMTI2fQ.h4haBMTRcL7TntSMNOjGSaMy_sL8ugPmxk3DJYiGlrw"
+    # 使用新签发的 token，避免硬编码 token 过期导致测试随日期失效
+    token = encode_jwt({"sub": "2", "ver": 0, "username": "leifengyang"})
     payload = verify_jwt(token)
     print(f"payload: {payload}")
     assert payload is not None
-    assert payload["sub"] == 2
+    assert payload["sub"] == "2"
+    assert payload["ver"] == 0
 

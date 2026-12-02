@@ -5,6 +5,7 @@ from src.core.base_schema import ResponseSchema
 from src.modules.captcha.service import CaptchaService
 from src.infra.redis_cache import get_redis_client
 from fastapi import APIRouter, Depends
+from src.rbac.dependencies import get_auth_context
 
 
 
@@ -25,7 +26,10 @@ async def get_captcha(
 
 
 
-@router.post("", response_model=ResponseSchema[bool], summary="验证验证码")
+@router.post(
+    "", response_model=ResponseSchema[bool], summary="验证验证码",
+    dependencies=[Depends(get_auth_context)],
+)
 async def verify_captcha(
     captcha: CaptchaVerifyRequest,
     svc: CaptchaService = Depends(get_captcha_service),

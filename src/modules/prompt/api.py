@@ -8,6 +8,8 @@ from src.modules.prompt.schema import (
     PromptVersionRead, PublishRequest, RollbackRequest,
 )
 from src.modules.prompt.service import PromptService
+from src.rbac.context import AuthContext
+from src.rbac.dependencies import require_permission
 
 router = APIRouter(prefix="/prompts", tags=["Prompt管理"])
 
@@ -20,8 +22,9 @@ def get_prompt_service(db: AsyncSession = Depends(get_db)) -> PromptService:
 async def create_prompt(
     data: PromptCreate,
     svc: PromptService = Depends(get_prompt_service),
+    ctx: AuthContext = Depends(require_permission("prompt:create")),
 ):
-    result = await svc.create_prompt(data)
+    result = await svc.create_prompt(data, ctx)
     return ResponseSchema(data=result)
 
 
@@ -29,8 +32,9 @@ async def create_prompt(
 async def list_prompts(
     params: PageParams = Depends(),
     svc: PromptService = Depends(get_prompt_service),
+    ctx: AuthContext = Depends(require_permission("prompt:list")),
 ):
-    page_result = await svc.list_prompts(params)
+    page_result = await svc.list_prompts(params, ctx)
     return ResponseSchema(data=page_result)
 
 
@@ -38,8 +42,9 @@ async def list_prompts(
 async def get_prompt(
     prompt_id: int,
     svc: PromptService = Depends(get_prompt_service),
+    ctx: AuthContext = Depends(require_permission("prompt:list")),
 ):
-    result = await svc.get_prompt(prompt_id)
+    result = await svc.get_prompt(prompt_id, ctx)
     return ResponseSchema(data=result)
 
 
@@ -48,8 +53,9 @@ async def update_prompt(
     prompt_id: int,
     data: PromptUpdate,
     svc: PromptService = Depends(get_prompt_service),
+    ctx: AuthContext = Depends(require_permission("prompt:update")),
 ):
-    result = await svc.update_prompt(prompt_id, data)
+    result = await svc.update_prompt(prompt_id, data, ctx)
     return ResponseSchema(data=result)
 
 
@@ -57,8 +63,9 @@ async def update_prompt(
 async def delete_prompt(
     prompt_id: int,
     svc: PromptService = Depends(get_prompt_service),
+    ctx: AuthContext = Depends(require_permission("prompt:delete")),
 ):
-    await svc.delete_prompt(prompt_id)
+    await svc.delete_prompt(prompt_id, ctx)
     return ResponseSchema(message="删除成功")
 
 
@@ -67,8 +74,9 @@ async def publish_prompt(
     prompt_id: int,
     data: PublishRequest,
     svc: PromptService = Depends(get_prompt_service),
+    ctx: AuthContext = Depends(require_permission("prompt:publish")),
 ):
-    result = await svc.publish(prompt_id, data)
+    result = await svc.publish(prompt_id, data, ctx)
     return ResponseSchema(data=result)
 
 
@@ -76,8 +84,9 @@ async def publish_prompt(
 async def get_versions(
     prompt_id: int,
     svc: PromptService = Depends(get_prompt_service),
+    ctx: AuthContext = Depends(require_permission("prompt:list")),
 ):
-    results = await svc.get_versions(prompt_id)
+    results = await svc.get_versions(prompt_id, ctx)
     return ResponseSchema(data=results)
 
 
@@ -86,6 +95,7 @@ async def rollback_prompt(
     prompt_id: int,
     data: RollbackRequest,
     svc: PromptService = Depends(get_prompt_service),
+    ctx: AuthContext = Depends(require_permission("prompt:rollback")),
 ):
-    result = await svc.rollback(prompt_id, data)
+    result = await svc.rollback(prompt_id, data, ctx)
     return ResponseSchema(data=result)

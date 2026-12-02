@@ -23,12 +23,26 @@ class ToolRepository(BaseRepository[Tool]):
         return result.scalars().all()
 
     async def search_page(
-        self, offset: int, limit: int, keyword: str | None
+        self,
+        offset: int,
+        limit: int,
+        keyword: str | None,
+        owner_id: str | None = None,
+        builtin_owner_id: str | None = None,
     ) -> tuple[list[Tool], int]:
-        """分页 + 搜索"""
+        """分页 + 搜索 + 归属过滤。
+
+        builtin 工具是平台共享资源：own 用户可见全部 builtin + 本人创建的工具。
+        """
+        extra = None
+        if builtin_owner_id is not None:
+            from src.rbac.scope import builtin_owner_clause
+            extra = [builtin_owner_clause(Tool, builtin_owner_id)]
         return await self.get_page(
             offset=offset,
             limit=limit,
             keyword=keyword,
             search_fields=self.SEARCH_FIELDS,
+            owner_id=owner_id,
+            extra_conditions=extra,
         )

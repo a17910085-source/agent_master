@@ -9,6 +9,8 @@ from src.modules.agent.schema import (
     AgentCreate, AgentUpdate, AgentRead,
     AgentVersionRead, PublishRequest, RollbackRequest,
 )
+from src.rbac.context import AuthContext
+from src.rbac.scope import current_owner_id, ensure_owner, owner_id_of
 
 
 class AgentService:
@@ -33,9 +35,14 @@ class AgentService:
             updated_at=agent.updated_at,
         )
 
+    async def _get_owned(self, agent_id: int, ctx: AuthContext, action: str = "read") -> Agent:
+        agent = await self.repo.get_by_id(agent_id)
+        ensure_owner(agent, ctx, "agent", action)
+        return agent
+
     # ===== CRUD =====
 
-    async def create_agent(self, data: AgentCreate, current_user: str = None) -> AgentRead:
+    async def create_agent(self, data: AgentCreate, ctx: AuthContext) -> AgentRead:
         agent = Agent(
             name=data.name,
             description=data.description,
@@ -44,23 +51,23 @@ class AgentService:
             config=data.config.model_dump() if data.config else None,
             status="draft",
             version="v0.1",
-            created_by=current_user,
+            # 归属由服务端写入，忽略客户端伪造值
+            created_by=owner_id_of(ctx.user),
         )
         agent = await self.repo.create(agent)
         return self._to_read(agent)
 
-    async def get_agent(self, agent_id: int) -> AgentRead:
-        agent = await self.repo.get_by_id(agent_id)
-        if not agent:
-            raise BizException(code=45001, message="Agent 不存在")
+    async def get_agent(self, agent_id: int, ctx: AuthContext) -> AgentRead:
+        agent = await self._get_owned(agent_id, ctx)
         return self._to_read(agent)
 
-    async def list_agents(self, params: PageParams) -> PageResult[AgentRead]:
-        """分页查询 Agent 列表"""
+    async def list_agents(self, params: PageParams, ctx: AuthContext) -> PageResult[AgentRead]:
+        """分页查询 Agent 列表；own 范围在 SQL 层过滤。"""
         items, total = await self.repo.search_page(
             offset=params.offset,
             limit=params.page_size,
             keyword=params.keyword,
+            owner_id=current_owner_id(ctx),
         )
         return PageResult(
             items=[self._to_read(a) for a in items],
@@ -69,10 +76,8 @@ class AgentService:
             page_size=params.page_size,
         )
 
-    async def update_agent(self, agent_id: int, data: AgentUpdate) -> AgentRead:
-        agent = await self.repo.get_by_id(agent_id)
-        if not agent:
-            raise BizException(code=45001, message="Agent 不存在")
+    async def update_agent(self, agent_id: int, data: AgentUpdate, ctx: AuthContext) -> AgentRead:
+        agent = await self._get_owned(agent_id, ctx, "update")
 
         if data.name is not None:
             agent.name = data.name
@@ -88,18 +93,14 @@ class AgentService:
         agent = await self.repo.update(agent)
         return self._to_read(agent)
 
-    async def delete_agent(self, agent_id: int) -> None:
-        agent = await self.repo.get_by_id(agent_id)
-        if not agent:
-            raise BizException(code=45001, message="Agent 不存在")
+    async def delete_agent(self, agent_id: int, ctx: AuthContext) -> None:
+        agent = await self._get_owned(agent_id, ctx, "delete")
         await self.repo.delete(agent)
 
     # ===== 生命周期管理 =====
 
-    async def start_agent(self, agent_id: int) -> AgentRead:
-        agent = await self.repo.get_by_id(agent_id)
-        if not agent:
-            raise BizException(code=45001, message="Agent 不存在")
+    async def start_agent(self, agent_id: int, ctx: AuthContext) -> AgentRead:
+        agent = await self._get_owned(agent_id, ctx, "publish")
         if agent.status == "active":
             raise BizException(code=45002, message="Agent 已在运行中")
 
@@ -108,10 +109,8 @@ class AgentService:
         agent = await self.repo.update(agent)
         return self._to_read(agent)
 
-    async def stop_agent(self, agent_id: int) -> AgentRead:
-        agent = await self.repo.get_by_id(agent_id)
-        if not agent:
-            raise BizException(code=45001, message="Agent 不存在")
+    async def stop_agent(self, agent_id: int, ctx: AuthContext) -> AgentRead:
+        agent = await self._get_owned(agent_id, ctx, "publish")
         if agent.status == "inactive":
             raise BizException(code=45003, message="Agent 已停止")
 
@@ -121,10 +120,8 @@ class AgentService:
 
     # ===== 版本管理 =====
 
-    async def publish(self, agent_id: int, data: PublishRequest, current_user: str = None) -> AgentRead:
-        agent = await self.repo.get_by_id(agent_id)
-        if not agent:
-            raise BizException(code=45001, message="Agent 不存在")
+    async def publish(self, agent_id: int, data: PublishRequest, ctx: AuthContext) -> AgentRead:
+        agent = await self._get_owned(agent_id, ctx, "publish")
 
         new_version = self._next_version(agent.version)
 
@@ -136,7 +133,7 @@ class AgentService:
             config=agent.config,
             changelog=data.changelog,
             is_current=True,
-            published_by=current_user,
+            published_by=owner_id_of(ctx.user),
             published_at=datetime.now(),
         )
         await self.version_repo.create(version)
@@ -147,14 +144,13 @@ class AgentService:
 
         return self._to_read(agent)
 
-    async def get_versions(self, agent_id: int) -> list[AgentVersionRead]:
+    async def get_versions(self, agent_id: int, ctx: AuthContext) -> list[AgentVersionRead]:
+        await self._get_owned(agent_id, ctx)
         versions = await self.version_repo.get_versions_by_agent(agent_id)
         return [AgentVersionRead.model_validate(v) for v in versions]
 
-    async def rollback(self, agent_id: int, data: RollbackRequest) -> AgentRead:
-        agent = await self.repo.get_by_id(agent_id)
-        if not agent:
-            raise BizException(code=45001, message="Agent 不存在")
+    async def rollback(self, agent_id: int, data: RollbackRequest, ctx: AuthContext) -> AgentRead:
+        agent = await self._get_owned(agent_id, ctx, "rollback")
 
         target = await self.version_repo.get_by_id(data.version_id)
         if not target or target.agent_id != agent_id:

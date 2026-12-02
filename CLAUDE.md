@@ -10,6 +10,7 @@
 - `core/` — 共享基础设施：配置 (pydantic-settings)、依赖注入 (`deps.py`：`get_db`、`get_current_user`、`PageParams`)、异常、日志、基类 (Model、Repository、Schema)
 - `infra/` — 数据库 (SQLAlchemy 2.0 async)、缓存、MinIO 客户端。本地开发免 Docker：`config.py:DATABASE_URL` 硬编码 `sqlite+aiosqlite:///./chenguang.db`，缓存用 fakeredis（内存实现，接口与 Redis 一致）；`docker/docker-compose.yaml` 仅提供可选的 MySQL/Redis/MinIO 真实服务
 - `modules/` — 功能模块 (user、auth、captcha、permission、role、provider、model、prompt、knowledge、tool、agent)，每个模块五件套：`model.py` (ORM)、`schema.py` (Pydantic)、`repository.py`、`service.py`、`api.py`；全部路由挂载在 `/api/v1` 前缀下
+- `rbac/` — RBAC 权限内核独立包：权限注册表与通配匹配、`AuthContext`、数据范围与归属校验、路由访问登记/启动校验、全局认证中间件、种子与超管恢复；业务模块通过 `src.rbac.dependencies` 挂权限依赖
 - `middlewares/` (LoggingMiddleware)、`utils/` (jwt_utils、password_utils)、`main.py` (应用工厂：lifespan、CORS、路由注册、异常处理器)
 
 **前端 (React 19 + TypeScript + Vite)** 位于 `app/`：
@@ -27,6 +28,7 @@
 | 前端构建 | `cd app && npm run build` |
 | 前端代码检查 | `cd app && npm run lint` |
 | 运行后端测试 | `pytest` |
+| 运行 RBAC 测试 | `pytest test/rbac -q` |
 | 运行单个测试 | `pytest test/test_jwt.py::test_encode_jwt` |
 | 生成数据库迁移 | `alembic revision --autogenerate -m "msg"` |
 | 应用数据库迁移 | `alembic upgrade head`（`env.py` 复用 `settings.DATABASE_URL`） |
@@ -45,7 +47,7 @@
 
 ### 测试指南
 
-- 后端：pytest + pytest-asyncio，测试在 `test/`；异步测试需 `@pytest.mark.asyncio` 装饰器（无全局 pytest 配置文件）
+- 后端：pytest + pytest-asyncio，测试在 `test/`；异步测试需 `@pytest.mark.asyncio` 装饰器（无全局 pytest 配置文件）；RBAC 用例在 `test/rbac/`，使用 `test/conftest.py` 的隔离 SQLite 测试库
 - 前端：暂未配置测试运行器 (Vitest/Jest 尚未引入)
 
 ### 提交与 PR 规范

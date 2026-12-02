@@ -18,8 +18,9 @@ from src.modules.prompt.api import router as prompt_router
 from src.modules.knowledge.api import router as knowledge_router
 from src.modules.tool.api import router as tool_router
 from src.modules.agent.api import router as agent_router
+from src.rbac.middleware import AuthGateMiddleware
+from src.rbac.route_registry import validate_route_access
 from loguru import logger
-
 
 
 # 使用上下文管理器感知项目的生命周期
@@ -49,14 +50,15 @@ def create_app() -> FastAPI:
 
     # 创建应用
     # 注册生命周期管理器
-    app = FastAPI(title=settings.APP_NAME, 
+    app = FastAPI(title=settings.APP_NAME,
                   version="1.0.0",
                   debug=settings.APP_DEBUG,
                   lifespan=lifespan,
                   )
 
-
     # 注册中间件
+    # 注意添加顺序：最后添加的 CORS 位于最外层，保证鉴权 401/403 响应也带 CORS 头
+    app.add_middleware(AuthGateMiddleware)
     app.add_middleware(LoggingMiddleware)
     # 注册跨域中间件
     app.add_middleware(CORSMiddleware,
@@ -64,8 +66,6 @@ def create_app() -> FastAPI:
                        allow_credentials=True,
                        allow_methods=["*"],
                        allow_headers=["*"])
-
-
 
     # 注册异常处理器
     register_exception_handlers(app)
@@ -84,13 +84,16 @@ def create_app() -> FastAPI:
     app.include_router(tool_router, prefix="/api/v1")
     app.include_router(agent_router, prefix="/api/v1")
 
+    # 健康检查路由；能访问通，就代表应用启动
+    @app.get("/health")
+    async def root():
+        # prometheus 规范约束，返回的 status 必须是 ok，代表健康
+        return {"status": "ok"}
+
+    # 默认拒绝保障：任何未登记访问分类的路由都会导致启动失败（AC-40）
+    validate_route_access(app)
+
     return app
 
 # 创建fastapi 应用
 app = create_app()
-
-# 健康检查路由； 能访问通，就代表应用启动
-@app.get("/health")
-async def root():
-    # prometheus 规范约束，返回的 status 必须是 ok，代表健康
-    return {"status": "ok"}

@@ -1,6 +1,7 @@
 #  mybatis 的 basemapper
 from typing import TypeVar, Generic, Type, Sequence
 from sqlalchemy import select, delete, or_, func
+from sqlalchemy.sql.elements import ColumnElement
 from sqlalchemy.ext.asyncio import AsyncSession
 from src.core.base_model import BaseModel
 
@@ -54,15 +55,21 @@ class BaseRepository(Generic[T]):
             limit: int = 20,
             keyword: str | None = None,
             search_fields: list[str] | None = None,
+            owner_id: str | None = None,
+            owner_column: str = "created_by",
+            extra_conditions: list[ColumnElement[bool]] | None = None,
     ) -> tuple[list[T], int]:
         """
-        通用分页 + 模糊搜索
+        通用分页 + 模糊搜索 + 数据范围过滤
 
         参数：
             offset: 偏移量
             limit: 每页条数
             keyword: 搜索关键词
             search_fields: 要搜索的字段名列表，如 ["username", "email"]
+            owner_id: 非空时按归属字段过滤（own 数据范围）
+            owner_column: 归属字段名
+            extra_conditions: 额外 WHERE 条件（如工具的 builtin 例外）
 
         返回：
             (数据列表, 总条数) 的元组
@@ -79,6 +86,14 @@ class BaseRepository(Generic[T]):
                     conditions.append(column.like(f"%{keyword}%"))
             if conditions:
                 stmt = stmt.where(or_(*conditions))
+
+        if extra_conditions:
+            for condition in extra_conditions:
+                stmt = stmt.where(condition)
+
+        # 数据范围：count 与分页查询共用同一 stmt，保证 total 口径一致
+        if owner_id is not None:
+            stmt = stmt.where(getattr(self.model, owner_column) == owner_id)
 
         # 查询总数（复用相同的 WHERE 条件）
         count_stmt = select(func.count()).select_from(stmt.subquery())

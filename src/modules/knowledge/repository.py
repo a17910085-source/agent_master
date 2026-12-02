@@ -11,11 +11,12 @@ class KnowledgeBaseRepository(BaseRepository[KnowledgeBase]):
         super().__init__(KnowledgeBase, db)
 
     async def search_page(
-        self, offset: int, limit: int, keyword: str | None
+        self, offset: int, limit: int, keyword: str | None, owner_id: str | None = None
     ) -> tuple[list[KnowledgeBase], int]:
         return await self.get_page(
             offset=offset, limit=limit,
             keyword=keyword, search_fields=self.SEARCH_FIELDS,
+            owner_id=owner_id,
         )
 
 

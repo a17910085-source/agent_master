@@ -6,7 +6,9 @@ ALGORITHM = "HS256"
 
 # 配置OAuth2 Bearer 模式
 from fastapi.security import OAuth2PasswordBearer
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login")
+# auto_error=False：缺少 token 时不抛 FastAPI 默认的 {"detail": ...}，
+# 统一由 RBAC 认证依赖返回 {code, message, data} + HTTP 401
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login", auto_error=False)
 
 
 # 编码JWT，创建一个令牌。登录成功后，把用户信息传递过来。 生成的令牌以后发给前端。
@@ -17,10 +19,7 @@ def encode_jwt(payload: dict) -> str:
     payload_copy["exp"] = datetime.now(timezone.utc) + timedelta(minutes=30)
     payload_copy["iat"] = datetime.now(timezone.utc)
 
-    print(f"准备encode payload {payload_copy}")
-
     token = jwt.encode(payload_copy, key =SECRET_KEY, algorithm=ALGORITHM)
-    print(f"生成完成的token: {token}")
     return token
 
 

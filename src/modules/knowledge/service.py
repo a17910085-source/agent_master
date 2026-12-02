@@ -1,5 +1,4 @@
 import uuid
-from datetime import datetime
 from sqlalchemy.ext.asyncio import AsyncSession
 from fastapi import BackgroundTasks
 
@@ -16,7 +15,8 @@ from src.modules.knowledge.schema import (
     KnowledgeBaseRead, DocumentRead, SegmentRead, SegmentUpdate,
     RetrievalTestRequest, RetrievalTestResult,
 )
-
+from src.rbac.context import AuthContext
+from src.rbac.scope import current_owner_id, ensure_owner, owner_id_of
 
 
 class KnowledgeService:
@@ -26,9 +26,15 @@ class KnowledgeService:
         self.seg_repo = SegmentRepository(db)
         self.db = db
 
+    async def _get_owned_kb(self, kb_id: int, ctx: AuthContext, action: str = "read") -> KnowledgeBase:
+        """子资源操作统一先校验父知识库归属。"""
+        kb = await self.kb_repo.get_by_id(kb_id)
+        ensure_owner(kb, ctx, "knowledge_base", action)
+        return kb
+
     # ===== 知识库 CRUD =====
 
-    async def create_kb(self, data: KnowledgeBaseCreate, current_user: str = None) -> KnowledgeBaseRead:
+    async def create_kb(self, data: KnowledgeBaseCreate, ctx: AuthContext) -> KnowledgeBaseRead:
         kb = KnowledgeBase(
             name=data.name,
             description=data.description,
@@ -39,30 +45,27 @@ class KnowledgeService:
             retrieval_strategy=data.retrieval_strategy,
             top_k=data.top_k,
             similarity_threshold=data.similarity_threshold,
-            created_by=current_user,
+            created_by=owner_id_of(ctx.user),
         )
         kb = await self.kb_repo.create(kb)
         return KnowledgeBaseRead.model_validate(kb)
 
-    async def get_kb(self, kb_id: int) -> KnowledgeBaseRead:
-        kb = await self.kb_repo.get_by_id(kb_id)
-        if not kb:
-            raise BizException(code=43001, message="知识库不存在")
+    async def get_kb(self, kb_id: int, ctx: AuthContext) -> KnowledgeBaseRead:
+        kb = await self._get_owned_kb(kb_id, ctx)
         return KnowledgeBaseRead.model_validate(kb)
 
-    async def list_kbs(self, params: PageParams) -> PageResult[KnowledgeBaseRead]:
+    async def list_kbs(self, params: PageParams, ctx: AuthContext) -> PageResult[KnowledgeBaseRead]:
         items, total = await self.kb_repo.search_page(
             offset=params.offset, limit=params.page_size, keyword=params.keyword,
+            owner_id=current_owner_id(ctx),
         )
         return PageResult(
             items=[KnowledgeBaseRead.model_validate(kb) for kb in items],
             total=total, page=params.page, page_size=params.page_size,
         )
 
-    async def update_kb(self, kb_id: int, data: KnowledgeBaseUpdate) -> KnowledgeBaseRead:
-        kb = await self.kb_repo.get_by_id(kb_id)
-        if not kb:
-            raise BizException(code=43001, message="知识库不存在")
+    async def update_kb(self, kb_id: int, data: KnowledgeBaseUpdate, ctx: AuthContext) -> KnowledgeBaseRead:
+        kb = await self._get_owned_kb(kb_id, ctx, "update")
         if data.name is not None:
             kb.name = data.name
         if data.description is not None:
@@ -72,11 +75,11 @@ class KnowledgeService:
         kb = await self.kb_repo.update(kb)
         return KnowledgeBaseRead.model_validate(kb)
 
-    async def update_kb_config(self, kb_id: int, data: KnowledgeBaseConfigUpdate) -> KnowledgeBaseRead:
+    async def update_kb_config(
+        self, kb_id: int, data: KnowledgeBaseConfigUpdate, ctx: AuthContext
+    ) -> KnowledgeBaseRead:
         """更新分段策略和检索策略配置"""
-        kb = await self.kb_repo.get_by_id(kb_id)
-        if not kb:
-            raise BizException(code=43001, message="知识库不存在")
+        kb = await self._get_owned_kb(kb_id, ctx, "update")
         if data.embedding_model is not None:
             kb.embedding_model = data.embedding_model
         if data.chunk_method is not None:
@@ -94,10 +97,8 @@ class KnowledgeService:
         kb = await self.kb_repo.update(kb)
         return KnowledgeBaseRead.model_validate(kb)
 
-    async def delete_kb(self, kb_id: int) -> None:
-        kb = await self.kb_repo.get_by_id(kb_id)
-        if not kb:
-            raise BizException(code=43001, message="知识库不存在")
+    async def delete_kb(self, kb_id: int, ctx: AuthContext) -> None:
+        kb = await self._get_owned_kb(kb_id, ctx, "delete")
         await self.kb_repo.delete(kb)
 
     # ===== 文档管理 =====
@@ -107,15 +108,13 @@ class KnowledgeService:
         file_name: str,
         file_type: str,
         file_bytes: bytes,
-        current_user: str = None,
-        background_tasks: BackgroundTasks = None, # 预留接口
+        ctx: AuthContext,
+        background_tasks: BackgroundTasks = None,  # 预留接口
     ) -> DocumentRead:
         """上传文档到 MinIO并写库"""
 
-        # 检查知识库是否存在
-        kb = await self.kb_repo.get_by_id(kb_id)
-        if not kb:
-            raise BizException(code=43001, message="知识库不存在")
+        # 校验父知识库归属
+        kb = await self._get_owned_kb(kb_id, ctx, "upload")
 
         # 校验文件类型（MIME 类型白名单）
         allowed_mime = {
@@ -154,11 +153,9 @@ class KnowledgeService:
             file_size=file_size_str,
             minio_path=object_name,
             status="pending",
-            uploaded_by=current_user,
+            uploaded_by=owner_id_of(ctx.user),
         )
         doc = await self.doc_repo.create(doc)
-
-
 
         # 更新知识库文档计数
         kb.document_count += 1
@@ -166,10 +163,12 @@ class KnowledgeService:
 
         # TODO 触发后台异步处理（文件上传完成就要启动，分段处理任务，最终保存到向量库中）
 
-
         return DocumentRead.from_orm_with_alias(doc)
 
-    async def list_documents(self, kb_id: int, params: PageParams) -> PageResult[DocumentRead]:
+    async def list_documents(
+        self, kb_id: int, params: PageParams, ctx: AuthContext
+    ) -> PageResult[DocumentRead]:
+        await self._get_owned_kb(kb_id, ctx)
         items, total = await self.doc_repo.get_page_by_kb(
             kb_id, offset=params.offset, limit=params.page_size, keyword=params.keyword,
         )
@@ -178,7 +177,8 @@ class KnowledgeService:
             total=total, page=params.page, page_size=params.page_size,
         )
 
-    async def delete_document(self, kb_id: int, doc_id: int) -> None:
+    async def delete_document(self, kb_id: int, doc_id: int, ctx: AuthContext) -> None:
+        await self._get_owned_kb(kb_id, ctx, "delete")
         doc = await self.doc_repo.get_by_kb_and_id(kb_id, doc_id)
         if not doc:
             raise BizException(code=43002, message="文档不存在")
@@ -196,8 +196,11 @@ class KnowledgeService:
         # cascade 自动删除关联分段
         await self.doc_repo.delete(doc)
 
-    async def retry_document(self, kb_id: int, doc_id: int, background_tasks: BackgroundTasks) -> DocumentRead:
+    async def retry_document(
+        self, kb_id: int, doc_id: int, background_tasks: BackgroundTasks, ctx: AuthContext
+    ) -> DocumentRead:
         """重试失败的文档"""
+        await self._get_owned_kb(kb_id, ctx, "update")
         doc = await self.doc_repo.get_by_kb_and_id(kb_id, doc_id)
         if not doc:
             raise BizException(code=43002, message="文档不存在")
@@ -222,8 +225,9 @@ class KnowledgeService:
     # ===== 分段管理 =====
 
     async def list_segments(
-        self, kb_id: int, params: PageParams, document_id: int | None = None
+        self, kb_id: int, params: PageParams, ctx: AuthContext, document_id: int | None = None
     ) -> PageResult[SegmentRead]:
+        await self._get_owned_kb(kb_id, ctx)
         items, total = await self.seg_repo.get_page_by_kb(
             kb_id, offset=params.offset, limit=params.page_size, document_id=document_id,
         )
@@ -233,8 +237,12 @@ class KnowledgeService:
         )
 
     async def list_document_segments(
-        self, kb_id: int, doc_id: int, params: PageParams
+        self, kb_id: int, doc_id: int, params: PageParams, ctx: AuthContext
     ) -> PageResult[SegmentRead]:
+        await self._get_owned_kb(kb_id, ctx)
+        doc = await self.doc_repo.get_by_kb_and_id(kb_id, doc_id)
+        if not doc:
+            raise BizException(code=43002, message="文档不存在")
         items, total = await self.seg_repo.get_page_by_document(
             kb_id, doc_id, offset=params.offset, limit=params.page_size,
         )
@@ -243,7 +251,10 @@ class KnowledgeService:
             total=total, page=params.page, page_size=params.page_size,
         )
 
-    async def update_segment(self, kb_id: int, seg_id: int, data: SegmentUpdate) -> SegmentRead:
+    async def update_segment(
+        self, kb_id: int, seg_id: int, data: SegmentUpdate, ctx: AuthContext
+    ) -> SegmentRead:
+        await self._get_owned_kb(kb_id, ctx, "update")
         seg = await self.seg_repo.get_by_id(seg_id)
         if not seg or seg.knowledge_base_id != kb_id:
             raise BizException(code=43003, message="分段不存在")
@@ -255,7 +266,8 @@ class KnowledgeService:
         seg = await self.seg_repo.update(seg)
         return SegmentRead.model_validate(seg)
 
-    async def delete_segment(self, kb_id: int, seg_id: int) -> None:
+    async def delete_segment(self, kb_id: int, seg_id: int, ctx: AuthContext) -> None:
+        await self._get_owned_kb(kb_id, ctx, "delete")
         seg = await self.seg_repo.get_by_id(seg_id)
         if not seg or seg.knowledge_base_id != kb_id:
             raise BizException(code=43003, message="分段不存在")
@@ -273,12 +285,12 @@ class KnowledgeService:
     # ===== 检索测试 =====
 
     async def retrieval_test(
-        self, kb_id: int, data: RetrievalTestRequest
+        self, kb_id: int, data: RetrievalTestRequest, ctx: AuthContext
     ) -> list[RetrievalTestResult]:
         """
         简单文本相似度检索测试（不依赖向量数据库）
         生产环境应替换为 pgvector 向量检索
         """
+        await self._get_owned_kb(kb_id, ctx)
         # TODO 待实现
-
-        return None
+        return []
