@@ -1,10 +1,42 @@
 import { API_BASE } from '../config'
 
+export const AUTH_UNAUTHORIZED_EVENT = 'auth:unauthorized'
+
+export const AUTH_STORAGE_KEYS = ['access_token', 'user', 'mock_current_user'] as const
+
+export function clearAuthStorage() {
+  AUTH_STORAGE_KEYS.forEach((key) => localStorage.removeItem(key))
+}
+
+export class ApiError extends Error {
+  readonly httpStatus: number
+  readonly code: number
+  readonly data: unknown
+
+  constructor(message: string, httpStatus: number, code: number, data?: unknown) {
+    super(message)
+    this.name = 'ApiError'
+    this.httpStatus = httpStatus
+    this.code = code
+    this.data = data
+  }
+}
+
+export function isApiError(error: unknown): error is ApiError {
+  return error instanceof ApiError
+}
+
 // Token 管理
 export const tokenStorage = {
   get: () => localStorage.getItem('access_token'),
   set: (token: string) => localStorage.setItem('access_token', token),
   remove: () => localStorage.removeItem('access_token'),
+}
+
+interface ErrorBody {
+  code?: number
+  message?: string
+  data?: unknown
 }
 
 class ApiClient {
@@ -22,18 +54,42 @@ class ApiClient {
   }
 
   private async handleResponse<T>(res: Response): Promise<T> {
+    const text = await res.text()
+    let json: (ErrorBody & { data?: T }) | null = null
+    if (text) {
+      try {
+        json = JSON.parse(text)
+      } catch {
+        json = null
+      }
+    }
+
     if (res.status === 401) {
-      tokenStorage.remove()
-      window.location.href = '/login'
-      throw new Error('Unauthorized')
+      clearAuthStorage()
+      // 由 PermissionProvider 监听并清理内存上下文；跳转交给 AuthGuard，避免登录页循环跳转。
+      window.dispatchEvent(new CustomEvent(AUTH_UNAUTHORIZED_EVENT))
+      throw new ApiError(
+        json?.message || '登录已失效，请重新登录',
+        401,
+        json?.code ?? 40100,
+        json?.data,
+      )
     }
-    if (!res.ok) throw new Error(`API Error: ${res.status}`)
-    const json = await res.json()
-    // 业务错误码
-    if (json.code !== undefined && json.code !== 200 && json.code !== 0) {
-      throw new Error(json.message || '请求失败')
+
+    if (!res.ok) {
+      throw new ApiError(
+        json?.message || `请求失败（HTTP ${res.status}）`,
+        res.status,
+        json?.code ?? res.status,
+        json?.data,
+      )
     }
-    return json.data !== undefined ? json.data : json
+
+    if (json && json.code !== undefined && json.code !== 200 && json.code !== 0) {
+      throw new ApiError(json.message || '请求失败', res.status, json.code, json.data)
+    }
+
+    return (json && json.data !== undefined ? json.data : json) as T
   }
 
   async get<T>(path: string, options?: { params?: Record<string, unknown> }): Promise<T> {

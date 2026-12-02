@@ -1,6 +1,12 @@
-import type { PaginatedResponse } from '../types/common';
 import type { User, Role, ApiKey, AuditLog, SystemAlert, SystemSettings } from '../types/system';
 import { mockUsers, mockRoles, mockApiKeys, mockAuditLogs, mockSystemAlerts, mockSystemSettings, mockPermissions } from './data/system';
+
+interface MockPage<T> {
+  data: T[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
 
 export const mockSystemService = {
   // 用户管理
@@ -10,7 +16,7 @@ export const mockSystemService = {
     search?: string;
     role?: string;
     status?: string;
-  }): Promise<PaginatedResponse<User>> {
+  }): Promise<MockPage<User>> {
     let filtered = [...mockUsers];
 
     if (params?.search) {
@@ -60,6 +66,7 @@ export const mockSystemService = {
       role: data.role || 'viewer',
       status: 'active',
       department: data.department || '',
+      lastLoginAt: new Date().toISOString(),
       createdAt: new Date().toISOString(),
     };
     return newUser;
@@ -70,7 +77,7 @@ export const mockSystemService = {
     return { ...user, ...data };
   },
 
-  async deleteUser(id: string): Promise<void> {
+  async deleteUser(_id: string): Promise<void> {
     await new Promise((resolve) => setTimeout(resolve, 500));
   },
 
@@ -79,7 +86,7 @@ export const mockSystemService = {
     return mockRoles;
   },
 
-  async getRolesPaged(params?: { page?: number; pageSize?: number; keyword?: string }): Promise<PaginatedResponse<Role>> {
+  async getRolesPaged(params?: { page?: number; pageSize?: number; keyword?: string }): Promise<MockPage<Role>> {
     let filtered = [...mockRoles];
     if (params?.keyword) {
       const kw = params.keyword.toLowerCase();
@@ -120,7 +127,7 @@ export const mockSystemService = {
     return { ...role, ...data, updatedAt: new Date().toISOString() };
   },
 
-  async deleteRole(id: string): Promise<void> {
+  async deleteRole(_id: string): Promise<void> {
     await new Promise((resolve) => setTimeout(resolve, 500));
   },
 
@@ -129,7 +136,7 @@ export const mockSystemService = {
     page?: number;
     pageSize?: number;
     status?: string;
-  }): Promise<PaginatedResponse<ApiKey>> {
+  }): Promise<MockPage<ApiKey>> {
     let filtered = [...mockApiKeys];
 
     if (params?.status) {
@@ -158,13 +165,14 @@ export const mockSystemService = {
       permissions: data.permissions || [],
       rateLimit: data.rateLimit || 100,
       usageCount: 0,
+      lastUsedAt: new Date().toISOString(),
       createdAt: new Date().toISOString(),
       createdBy: 'current-user',
     };
     return newKey;
   },
 
-  async deleteApiKey(id: string): Promise<void> {
+  async deleteApiKey(_id: string): Promise<void> {
     await new Promise((resolve) => setTimeout(resolve, 500));
   },
 
@@ -176,7 +184,7 @@ export const mockSystemService = {
     action?: string;
     startDate?: string;
     endDate?: string;
-  }): Promise<PaginatedResponse<AuditLog>> {
+  }): Promise<MockPage<AuditLog>> {
     let filtered = [...mockAuditLogs];
 
     if (params?.userId) {
@@ -218,11 +226,11 @@ export const mockSystemService = {
     return filtered;
   },
 
-  async acknowledgeAlert(id: string): Promise<void> {
+  async acknowledgeAlert(_id: string): Promise<void> {
     await new Promise((resolve) => setTimeout(resolve, 500));
   },
 
-  async resolveAlert(id: string): Promise<void> {
+  async resolveAlert(_id: string): Promise<void> {
     await new Promise((resolve) => setTimeout(resolve, 500));
   },
 
@@ -267,7 +275,7 @@ export const mockSystemService = {
     return { ...perm, ...data };
   },
 
-  async deletePermission(id: string): Promise<void> {
+  async deletePermission(_id: string): Promise<void> {
     await new Promise(r => setTimeout(r, 300));
   },
 };

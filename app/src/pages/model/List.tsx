@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Search, Plus, Settings, Trash2, MessageSquare } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import Can from '@/components/Can';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -70,12 +71,16 @@ export default function ModelList() {
           <p className="text-muted-foreground mt-1">管理和配置AI模型</p>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" onClick={() => navigate('/models/providers')}>
-            <Settings className="mr-2 h-4 w-4" />供应商管理
-          </Button>
-          <Button onClick={() => navigate('/models/create')}>
-            <Plus className="mr-2 h-4 w-4" />添加模型
-          </Button>
+          <Can permission="provider:list">
+            <Button variant="outline" onClick={() => navigate('/models/providers')}>
+              <Settings className="mr-2 h-4 w-4" />供应商管理
+            </Button>
+          </Can>
+          <Can permission="model:create">
+            <Button onClick={() => navigate('/models/create')}>
+              <Plus className="mr-2 h-4 w-4" />添加模型
+            </Button>
+          </Can>
         </div>
       </div>
 
@@ -147,15 +152,21 @@ export default function ModelList() {
                   <TableCell>{getStatusBadge(model.status)}</TableCell>
                   <TableCell>
                     <div className="flex items-center gap-2">
-                      <Button variant="ghost" size="sm" onClick={() => navigate(`/models/${model.id}/test`)}>
-                        <MessageSquare className="h-4 w-4" />
-                      </Button>
-                      <Button variant="ghost" size="sm" onClick={() => navigate(`/models/${model.id}/edit`)}>
-                        <Settings className="h-4 w-4" />
-                      </Button>
-                      <Button variant="ghost" size="sm" onClick={() => { setModelToDelete(model.id); setDeleteDialogOpen(true); }}>
-                        <Trash2 className="h-4 w-4 text-destructive" />
-                      </Button>
+                      <Can permission="model:test">
+                        <Button variant="ghost" size="sm" onClick={() => navigate(`/models/${model.id}/test`)}>
+                          <MessageSquare className="h-4 w-4" />
+                        </Button>
+                      </Can>
+                      <Can permission="model:update">
+                        <Button variant="ghost" size="sm" onClick={() => navigate(`/models/${model.id}/edit`)}>
+                          <Settings className="h-4 w-4" />
+                        </Button>
+                      </Can>
+                      <Can permission="model:delete">
+                        <Button variant="ghost" size="sm" onClick={() => { setModelToDelete(model.id); setDeleteDialogOpen(true); }}>
+                          <Trash2 className="h-4 w-4 text-destructive" />
+                        </Button>
+                      </Can>
                     </div>
                   </TableCell>
                 </TableRow>

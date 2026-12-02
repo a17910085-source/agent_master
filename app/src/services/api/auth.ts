@@ -1,5 +1,5 @@
 import { API_BASE } from '../config'
-import { tokenStorage } from './client'
+import { clearAuthStorage, tokenStorage } from './client'
 
 export interface LoginRequest {
   username: string
@@ -54,8 +54,7 @@ export const apiAuthService = {
   },
 
   logout() {
-    tokenStorage.remove()
-    localStorage.removeItem('user')
+    clearAuthStorage()
   },
 
   isLoggedIn(): boolean {

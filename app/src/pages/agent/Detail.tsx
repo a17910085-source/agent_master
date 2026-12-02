@@ -7,6 +7,8 @@ import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { agentService } from '@/services/agent';
 import type { AgentRead, AgentVersionRead } from '@/services/agent';
+import Can from '@/components/Can';
+import { describeError } from '@/lib/api-errors';
 
 export default function AgentDetail() {
   const { id } = useParams<{ id: string }>();
@@ -14,6 +16,7 @@ export default function AgentDetail() {
   const [agent, setAgent] = useState<AgentRead | null>(null);
   const [versions, setVersions] = useState<AgentVersionRead[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<{ message: string; kind: string } | null>(null);
 
   useEffect(() => {
     if (id) loadAgent();
@@ -22,12 +25,13 @@ export default function AgentDetail() {
   const loadAgent = async () => {
     try {
       setLoading(true);
+      setLoadError(null);
       const agentData = await agentService.getAgent(Number(id));
       setAgent(agentData);
       const versionData = await agentService.getAgentVersions(Number(id));
       setVersions(versionData);
     } catch (error) {
-      console.error('加载Agent失败:', error);
+      setLoadError(describeError(error));
     } finally {
       setLoading(false);
     }
@@ -47,8 +51,24 @@ export default function AgentDetail() {
     }
   };
 
-  if (loading || !agent) {
+  if (loading) {
     return <div className="p-6">加载中...</div>;
+  }
+
+  if (loadError || !agent) {
+    return (
+      <div className="p-6">
+        <Card>
+          <CardContent className="py-16 text-center">
+            <p className="text-lg font-medium text-slate-800">{loadError?.message ?? '资源不存在或无权访问'}</p>
+            <p className="mt-2 text-sm text-muted-foreground">
+              {loadError?.kind === 'not-found' ? '该资源不存在，或当前账号没有访问权限。' : '请稍后重试，或联系管理员。'}
+            </p>
+            <Button className="mt-6" variant="outline" onClick={() => navigate('/agents')}>返回列表</Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
   }
 
   const statusVariants: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
@@ -74,16 +94,20 @@ export default function AgentDetail() {
           <Badge variant={statusVariants[agent.status] ?? 'outline'}>
             {statusLabels[agent.status] ?? agent.status}
           </Badge>
-          <Button variant="outline" size="sm" onClick={() => navigate(`/agents/${id}/edit`)}>
-            <Edit className="h-4 w-4 mr-2" />编辑
-          </Button>
-          <Button variant="outline" size="sm" onClick={handleToggleStatus}>
-            {agent.status === 'active' ? (
-              <><Pause className="h-4 w-4 mr-2" />停止</>
-            ) : (
-              <><Play className="h-4 w-4 mr-2" />启动</>
-            )}
-          </Button>
+          <Can permission="agent:update">
+            <Button variant="outline" size="sm" onClick={() => navigate(`/agents/${id}/edit`)}>
+              <Edit className="h-4 w-4 mr-2" />编辑
+            </Button>
+          </Can>
+          <Can permission="agent:publish">
+            <Button variant="outline" size="sm" onClick={handleToggleStatus}>
+              {agent.status === 'active' ? (
+                <><Pause className="h-4 w-4 mr-2" />停止</>
+              ) : (
+                <><Play className="h-4 w-4 mr-2" />启动</>
+              )}
+            </Button>
+          </Can>
         </div>
       </div>
 

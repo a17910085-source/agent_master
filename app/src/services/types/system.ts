@@ -1,57 +1,58 @@
 export interface User {
   id: string
   username: string
-  name: string
   email: string
+  name: string
   avatar?: string
-  roleId: string
-  roleName: string
-  status: 'active' | 'disabled'
+  role: string
+  status: 'active' | 'inactive'
+  department?: string
   lastLoginAt: string
   createdAt: string
-  updatedAt: string
 }
 
 export interface Role {
   id: string
   name: string
+  displayName: string
   description: string
-  permissions: Permission[]
+  permissions: string[]
   userCount: number
-  isSystem: boolean
+  isSystem?: boolean
+  dataScope?: 'all' | 'own'
   createdAt: string
   updatedAt: string
-}
-
-export interface Permission {
-  module: string
-  actions: ('view' | 'create' | 'edit' | 'delete' | 'publish')[]
 }
 
 export interface ApiKey {
   id: string
   name: string
   key: string
-  permissions: 'all' | 'readonly' | 'agent_only'
   status: 'active' | 'disabled' | 'expired'
+  permissions: string[]
   rateLimit: number
-  callCount: number
+  usageCount: number
   lastUsedAt: string
-  createdBy: string
+  expiresAt?: string
   createdAt: string
+  createdBy: string
 }
 
 export interface AuditLog {
   id: string
   userId: string
-  username: string
-  action: 'create' | 'update' | 'delete' | 'publish' | 'login' | 'logout' | 'config' | 'upload'
-  module: 'agent' | 'model' | 'prompt' | 'knowledge' | 'tool' | 'system' | 'user'
-  targetId?: string
-  targetName?: string
-  detail: string
-  ipAddress: string
-  createdAt: string
+  userName: string
+  action: string
+  resource: string
+  resourceName: string
+  details: Record<string, unknown>
+  module?: string
+  detail?: string
+  ipAddress?: string
+  ip: string
+  userAgent: string
+  status: 'success' | 'failed' | 'denied'
+  timestamp: string
 }
 
 export interface AlertRule {

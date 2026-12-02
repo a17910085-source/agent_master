@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import Can from '@/components/Can';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
@@ -89,15 +90,17 @@ export default function AgentVersions() {
                     <TableCell>{v.changelog ?? '-'}</TableCell>
                     <TableCell>
                       {!v.is_current && (
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          disabled={rolling === v.id}
-                          onClick={() => handleRollback(v.version, v.id)}
-                        >
-                          <RotateCcw className="h-4 w-4 mr-1" />
-                          {rolling === v.id ? '回滚中...' : '回滚'}
-                        </Button>
+                        <Can permission="agent:rollback">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            disabled={rolling === v.id}
+                            onClick={() => handleRollback(v.version, v.id)}
+                          >
+                            <RotateCcw className="h-4 w-4 mr-1" />
+                            {rolling === v.id ? '回滚中...' : '回滚'}
+                          </Button>
+                        </Can>
                       )}
                     </TableCell>
                   </TableRow>

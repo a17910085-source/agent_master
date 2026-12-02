@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -7,9 +7,18 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Bot, User, Lock, RefreshCw } from 'lucide-react'
 import { authService } from '@/services/auth'
 import { USE_MOCK } from '@/services/config'
+import { MOCK_ACCOUNTS } from '@/services/mock/auth'
+import { usePermission } from '@/contexts/PermissionContext'
+import { getDefaultLandingPath } from '@/config/access'
+
+interface LoginLocationState {
+  from?: { pathname?: string }
+}
 
 export default function Login() {
   const navigate = useNavigate()
+  const location = useLocation()
+  const { refresh } = usePermission()
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [captchaInput, setCaptchaInput] = useState('')
@@ -48,13 +57,15 @@ export default function Login() {
   }, [])
 
   useEffect(() => {
-    // 已登录则直接跳转
+    // 已登录则按权限直接落地
     if (authService.isLoggedIn()) {
-      navigate('/', { replace: true })
+      refresh().then((context) => {
+        navigate(getDefaultLandingPath(context), { replace: true })
+      })
       return
     }
     loadCaptcha()
-  }, [loadCaptcha, navigate])
+  }, [loadCaptcha, navigate, refresh])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -84,7 +95,9 @@ export default function Login() {
         captcha_key: captchaKey,
         captcha_code: captchaInput,
       })
-      navigate('/', { replace: true })
+      const context = await refresh()
+      const from = (location.state as LoginLocationState | null)?.from?.pathname
+      navigate(from || getDefaultLandingPath(context), { replace: true })
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : '登录失败'
       setError(msg)
@@ -95,10 +108,10 @@ export default function Login() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 via-white to-purple-50 p-4">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-100 via-white to-sky-50 p-4">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-blue-500 to-purple-600 rounded-2xl shadow-lg mb-4">
+          <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-blue-600 to-sky-500 rounded-2xl shadow-lg mb-4">
             <Bot className="w-10 h-10 text-white" />
           </div>
           <h1 className="text-3xl font-bold text-gray-900">辰光 Agent</h1>
@@ -201,6 +214,28 @@ export default function Login() {
                 {loading ? '登录中...' : '登录'}
               </Button>
             </form>
+
+            {USE_MOCK && (
+              <div className="mt-5 rounded-xl border border-dashed border-slate-200 bg-slate-50/80 p-3">
+                <p className="text-xs font-medium text-slate-600">Mock 演示账号（点击填入）</p>
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {MOCK_ACCOUNTS.map((account) => (
+                    <button
+                      key={account.username}
+                      type="button"
+                      title={account.hint}
+                      onClick={() => { setUsername(account.username); setPassword('123456') }}
+                      className="rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs text-slate-600 transition-colors hover:border-blue-300 hover:text-blue-700"
+                    >
+                      {account.username}
+                    </button>
+                  ))}
+                </div>
+                <p className="mt-2 text-[11px] leading-4 text-slate-400">
+                  不同账号对应不同权限与数据范围，用于验证菜单、路由与按钮权限。
+                </p>
+              </div>
+            )}
           </CardContent>
         </Card>
 

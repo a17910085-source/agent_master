@@ -12,5 +12,8 @@ export type {
   BackendUserWithRoles,
   BackendRole,
   BackendPermission,
+  CurrentUserContext,
+  CurrentUserRole,
+  DataScope,
   PageResult,
 } from './api/system'

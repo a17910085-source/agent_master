@@ -1,5 +1,5 @@
-import { useState, useEffect, useCallback } from 'react'
-import { Search, Plus, Trash2, ShieldCheck } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { KeyRound, Plus, Search, ShieldCheck, Trash2, UserCheck, UserX } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -13,70 +13,138 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import Pagination from '@/components/Pagination'
-import { USE_MOCK } from '@/services/config'
-import { apiSystemService } from '@/services/api/system'
-import type { BackendUser, BackendRole } from '@/services/api/system'
-import { mockSystemService } from '@/services/mock/system'
-import type { User } from '@/services/types/system'
+import Can from '@/components/Can'
+import { usePermission } from '@/contexts/PermissionContext'
+import { useToast } from '@/contexts/ToastContext'
+import { resolveErrorMessage } from '@/lib/api-errors'
+import { rbacService, type BackendRole, type BackendUser } from '@/services/rbac'
 
-const PAGE_SIZE = 5
+const PAGE_SIZE = 10
 
-interface UserRow {
-  id: string | number
-  username: string
-  email: string
-  isActive: boolean
+function scopeLabel(scope?: string) {
+  if (scope === 'all') return '全部数据'
+  if (scope === 'own') return '仅本人'
+  return '无范围'
 }
 
-function toRow(u: BackendUser): UserRow {
-  return { id: u.id, username: u.username, email: u.email, isActive: u.is_active }
+function scopeClass(scope?: string) {
+  return scope === 'all'
+    ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+    : 'border-slate-200 bg-slate-50 text-slate-600'
 }
-function toRowMock(u: User): UserRow {
-  return { id: u.id, username: u.username, email: u.email, isActive: u.status === 'active' }
+
+function isSameUser(a: { id: number | string }, b: { id: number | string } | null): boolean {
+  return Boolean(b) && String(a.id) === String(b?.id)
 }
 
 // ---- 创建用户弹窗 ----
-function CreateUserDialog({ open, onClose, onCreated }: { open: boolean; onClose: () => void; onCreated: () => void }) {
+function CreateUserDialog({
+  open,
+  canAssignRole,
+  onClose,
+  onCreated,
+}: {
+  open: boolean
+  canAssignRole: boolean
+  onClose: () => void
+  onCreated: () => void
+}) {
+  const { success } = useToast()
   const [form, setForm] = useState({ username: '', email: '', password: '' })
+  const [roles, setRoles] = useState<BackendRole[]>([])
+  const [selectedRoleIds, setSelectedRoleIds] = useState<number[]>([])
   const [loading, setLoading] = useState(false)
-  const [error, setError] = useState('')
+  const [formError, setFormError] = useState('')
 
-  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) =>
-    setForm(f => ({ ...f, [k]: e.target.value }))
+  useEffect(() => {
+    if (!open) return
+    setForm({ username: '', email: '', password: '' })
+    setSelectedRoleIds([])
+    setFormError('')
+    if (canAssignRole) {
+      rbacService.getRoles().then(setRoles).catch(() => setRoles([]))
+    }
+  }, [open, canAssignRole])
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!form.username || !form.email || !form.password) { setError('请填写所有字段'); return }
-    setLoading(true); setError('')
+  const toggleRole = (id: number) => {
+    setSelectedRoleIds((prev) => prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id])
+  }
+
+  const handleSubmit = async (event: React.FormEvent) => {
+    event.preventDefault()
+    if (!form.username || !form.email || !form.password) {
+      setFormError('请填写用户名、邮箱与初始密码')
+      return
+    }
+    setLoading(true)
+    setFormError('')
     try {
-      if (USE_MOCK) {
-        await mockSystemService.createUser({ username: form.username, email: form.email } as User)
-      } else {
-        await apiSystemService.createUser(form)
-      }
-      onCreated(); onClose()
-      setForm({ username: '', email: '', password: '' })
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : '创建失败')
-    } finally { setLoading(false) }
+      await rbacService.createUser({
+        username: form.username,
+        email: form.email,
+        password: form.password,
+        role_ids: canAssignRole && selectedRoleIds.length > 0 ? selectedRoleIds : undefined,
+      })
+      success('用户已创建', selectedRoleIds.length > 0 ? `已分配 ${selectedRoleIds.length} 个角色` : '该用户暂无角色，仅可访问个人中心')
+      onCreated()
+      onClose()
+    } catch (err) {
+      setFormError(resolveErrorMessage(err))
+    } finally {
+      setLoading(false)
+    }
   }
 
   if (!open) return null
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
       <Card className="w-full max-w-md shadow-2xl">
         <CardHeader><CardTitle>添加用户</CardTitle></CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
-            {(['username', 'email', 'password'] as const).map(k => (
-              <div key={k} className="space-y-1">
-                <Label>{{ username: '用户名', email: '邮箱', password: '初始密码' }[k]}</Label>
-                <Input type={k === 'password' ? 'password' : k === 'email' ? 'email' : 'text'}
-                  value={form[k]} onChange={set(k)} disabled={loading} />
+            {([
+              ['username', '用户名', 'text'],
+              ['email', '邮箱', 'email'],
+              ['password', '初始密码', 'password'],
+            ] as const).map(([key, label, type]) => (
+              <div key={key} className="space-y-1.5">
+                <Label htmlFor={`create-${key}`}>{label}</Label>
+                <Input
+                  id={`create-${key}`}
+                  type={type}
+                  value={form[key]}
+                  onChange={(event) => setForm((prev) => ({ ...prev, [key]: event.target.value }))}
+                  disabled={loading}
+                  autoComplete={key === 'password' ? 'new-password' : 'off'}
+                />
               </div>
             ))}
-            {error && <p className="text-sm text-red-500">{error}</p>}
-            <div className="flex justify-end gap-2 pt-2">
+
+            {canAssignRole && (
+              <div className="space-y-2">
+                <Label>角色（可选）</Label>
+                <div className="max-h-40 space-y-1.5 overflow-y-auto rounded-lg border p-2">
+                  {roles.map((role) => (
+                    <label key={role.id} className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1 hover:bg-slate-50">
+                      <input
+                        type="checkbox"
+                        checked={selectedRoleIds.includes(role.id)}
+                        onChange={() => toggleRole(role.id)}
+                      />
+                      <span className="text-sm">{role.name}</span>
+                      <span className="text-xs text-muted-foreground">{role.code}</span>
+                      <span className={`ml-auto rounded-full border px-2 py-0.5 text-[10px] ${scopeClass(role.data_scope)}`}>
+                        {scopeLabel(role.data_scope)}
+                      </span>
+                    </label>
+                  ))}
+                </div>
+                <p className="text-xs text-muted-foreground">不分配角色时，用户登录后仅可访问个人中心。</p>
+              </div>
+            )}
+
+            {formError && <p className="text-sm text-red-500" role="alert">{formError}</p>}
+            <div className="flex justify-end gap-2 pt-1">
               <Button type="button" variant="outline" onClick={onClose} disabled={loading}>取消</Button>
               <Button type="submit" disabled={loading}>{loading ? '创建中...' : '创建'}</Button>
             </div>
@@ -87,46 +155,83 @@ function CreateUserDialog({ open, onClose, onCreated }: { open: boolean; onClose
   )
 }
 
-// ---- 分配角色弹窗（仅真实后端） ----
-function AssignRolesDialog({ open, userId, onClose, onSaved }: {
-  open: boolean; userId: number | null; onClose: () => void; onSaved: () => void
+// ---- 分配角色弹窗 ----
+function AssignRolesDialog({
+  open,
+  target,
+  onClose,
+  onSaved,
+}: {
+  open: boolean
+  target: BackendUser | null
+  onClose: () => void
+  onSaved: () => void
 }) {
-  const [allRoles, setAllRoles] = useState<BackendRole[]>([])
+  const { success, error } = useToast()
+  const { isSuperuser } = usePermission()
+  const [roles, setRoles] = useState<BackendRole[]>([])
   const [selectedIds, setSelectedIds] = useState<number[]>([])
   const [loading, setLoading] = useState(false)
 
   useEffect(() => {
-    if (!open || !userId) return
-    apiSystemService.getRoles().then(setAllRoles)
-    apiSystemService.getUser(userId).then(u => setSelectedIds(u.roles.map(r => r.id)))
-  }, [open, userId])
+    if (!open || !target) return
+    setSelectedIds((target.roles ?? []).map((role) => role.id))
+    rbacService.getRoles().then(setRoles).catch(() => setRoles([]))
+  }, [open, target])
 
-  const toggle = (id: number) =>
-    setSelectedIds(p => p.includes(id) ? p.filter(x => x !== id) : [...p, id])
-
-  const handleSave = async () => {
-    if (!userId) return
-    setLoading(true)
-    try { await apiSystemService.assignUserRoles(userId, selectedIds); onSaved(); onClose() }
-    finally { setLoading(false) }
+  const toggle = (id: number) => {
+    setSelectedIds((prev) => prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id])
   }
 
-  if (!open) return null
+  const handleSave = async () => {
+    if (!target) return
+    setLoading(true)
+    try {
+      await rbacService.assignUserRoles(Number(target.id), selectedIds)
+      success('角色已更新', `已为「${target.username}」分配 ${selectedIds.length} 个角色`)
+      onSaved()
+      onClose()
+    } catch (err) {
+      error('分配角色失败', resolveErrorMessage(err))
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  if (!open || !target) return null
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-      <Card className="w-full max-w-sm shadow-2xl">
-        <CardHeader><CardTitle>分配角色</CardTitle></CardHeader>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
+      <Card className="w-full max-w-md shadow-2xl">
+        <CardHeader>
+          <CardTitle>分配角色 — {target.username}</CardTitle>
+        </CardHeader>
         <CardContent>
-          <div className="space-y-2 max-h-60 overflow-y-auto mb-4">
-            {allRoles.map(r => (
-              <label key={r.id} className="flex items-center gap-2 cursor-pointer">
-                <input type="checkbox" checked={selectedIds.includes(r.id)} onChange={() => toggle(r.id)} />
-                <span>{r.name}</span>
-                <span className="text-xs text-muted-foreground">({r.code})</span>
-              </label>
-            ))}
+          <div className="max-h-72 space-y-1.5 overflow-y-auto rounded-lg border p-2">
+            {roles.map((role) => {
+              const blocked = Boolean(role.is_system) && !isSuperuser
+              return (
+                <label
+                  key={role.id}
+                  className={`flex items-center gap-2 rounded-md px-2 py-1.5 ${blocked ? 'cursor-not-allowed opacity-50' : 'cursor-pointer hover:bg-slate-50'}`}
+                  title={blocked ? '非超管不可分配系统角色' : undefined}
+                >
+                  <input
+                    type="checkbox"
+                    disabled={blocked}
+                    checked={selectedIds.includes(role.id)}
+                    onChange={() => toggle(role.id)}
+                  />
+                  <span className="text-sm">{role.name}</span>
+                  <span className="text-xs text-muted-foreground">{role.code}</span>
+                  {role.is_system && <Badge variant="secondary" className="text-[10px]">内置</Badge>}
+                  <span className={`ml-auto rounded-full border px-2 py-0.5 text-[10px] ${scopeClass(role.data_scope)}`}>
+                    {scopeLabel(role.data_scope)}
+                  </span>
+                </label>
+              )
+            })}
           </div>
-          <div className="flex justify-end gap-2">
+          <div className="mt-4 flex justify-end gap-2">
             <Button variant="outline" onClick={onClose} disabled={loading}>取消</Button>
             <Button onClick={handleSave} disabled={loading}>{loading ? '保存中...' : '保存'}</Button>
           </div>
@@ -136,86 +241,185 @@ function AssignRolesDialog({ open, userId, onClose, onSaved }: {
   )
 }
 
-// ---- 主页面 ----
+// ---- 重置密码弹窗 ----
+function ResetPasswordDialog({
+  open,
+  target,
+  onClose,
+}: {
+  open: boolean
+  target: BackendUser | null
+  onClose: () => void
+}) {
+  const { success } = useToast()
+  const [password, setPassword] = useState('')
+  const [confirm, setConfirm] = useState('')
+  const [loading, setLoading] = useState(false)
+  const [formError, setFormError] = useState('')
+
+  useEffect(() => {
+    if (open) {
+      setPassword('')
+      setConfirm('')
+      setFormError('')
+    }
+  }, [open])
+
+  const handleSubmit = async (event: React.FormEvent) => {
+    event.preventDefault()
+    if (password.length < 6) { setFormError('新密码至少 6 位'); return }
+    if (password !== confirm) { setFormError('两次输入的密码不一致'); return }
+    if (!target) return
+    setLoading(true)
+    try {
+      await rbacService.resetUserPassword(Number(target.id), password)
+      success('密码已重置', `「${target.username}」的旧 token 将立即失效`)
+      onClose()
+    } catch (err) {
+      setFormError(resolveErrorMessage(err))
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  if (!open || !target) return null
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
+      <Card className="w-full max-w-md shadow-2xl">
+        <CardHeader><CardTitle>重置密码 — {target.username}</CardTitle></CardHeader>
+        <CardContent>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="reset-password">新密码</Label>
+              <Input id="reset-password" type="password" value={password}
+                onChange={(event) => setPassword(event.target.value)} autoComplete="new-password" />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="reset-confirm">确认新密码</Label>
+              <Input id="reset-confirm" type="password" value={confirm}
+                onChange={(event) => setConfirm(event.target.value)} autoComplete="new-password" />
+            </div>
+            <p className="text-xs text-muted-foreground">重置后该用户此前签发的 token 立即失效，需要重新登录。</p>
+            {formError && <p className="text-sm text-red-500" role="alert">{formError}</p>}
+            <div className="flex justify-end gap-2">
+              <Button type="button" variant="outline" onClick={onClose} disabled={loading}>取消</Button>
+              <Button type="submit" disabled={loading}>{loading ? '提交中...' : '确认重置'}</Button>
+            </div>
+          </form>
+        </CardContent>
+      </Card>
+    </div>
+  )
+}
+
 export default function SystemUsers() {
-  const [users, setUsers] = useState<UserRow[]>([])
+  const { user: currentUser, can, isSuperuser } = usePermission()
+  const { success, error } = useToast()
+  const [users, setUsers] = useState<BackendUser[]>([])
   const [total, setTotal] = useState(0)
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
 
   const [createOpen, setCreateOpen] = useState(false)
-  const [deleteOpen, setDeleteOpen] = useState(false)
-  const [deleteTarget, setDeleteTarget] = useState<UserRow | null>(null)
-  const [assignOpen, setAssignOpen] = useState(false)
-  const [assignUserId, setAssignUserId] = useState<number | null>(null)
+  const [deleteTarget, setDeleteTarget] = useState<BackendUser | null>(null)
+  const [assignTarget, setAssignTarget] = useState<BackendUser | null>(null)
+  const [resetTarget, setResetTarget] = useState<BackendUser | null>(null)
 
   const load = useCallback(async () => {
     setLoading(true)
     try {
-      if (USE_MOCK) {
-        const res = await mockSystemService.getUsers({ page, pageSize: PAGE_SIZE, search: search || undefined })
-        setUsers((res.data as unknown as User[]).map(toRowMock))
-        setTotal((res as unknown as { total: number }).total)
-      } else {
-        const res = await apiSystemService.getUsers({ page, page_size: PAGE_SIZE, keyword: search || undefined })
-        setUsers(res.items.map(toRow))
-        setTotal(res.total)
-      }
-    } catch (err) { console.error(err) }
-    finally { setLoading(false) }
-  }, [page, search])
+      const res = await rbacService.getUsers({ page, page_size: PAGE_SIZE, keyword: search || undefined })
+      setUsers(res.items)
+      setTotal(res.total)
+    } catch (err) {
+      error('加载用户失败', resolveErrorMessage(err))
+    } finally {
+      setLoading(false)
+    }
+  }, [page, search, error])
 
-  useEffect(() => { load() }, [load])
+  useEffect(() => { void load() }, [load])
 
-  // 搜索时重置页码
-  const handleSearch = (v: string) => { setSearch(v); setPage(1) }
+  const handleSearch = (value: string) => {
+    setSearch(value)
+    setPage(1)
+  }
+
+  const handleToggleStatus = async (target: BackendUser) => {
+    try {
+      await rbacService.updateUserStatus(Number(target.id), !target.is_active)
+      success(target.is_active ? '用户已禁用' : '用户已启用', target.username)
+      void load()
+    } catch (err) {
+      error('更新状态失败', resolveErrorMessage(err))
+    }
+  }
 
   const handleDelete = async () => {
     if (!deleteTarget) return
     try {
-      if (USE_MOCK) await mockSystemService.deleteUser(String(deleteTarget.id))
-      else await apiSystemService.deleteUser(deleteTarget.id as number)
-      load()
-    } catch (err) { console.error(err) }
-    finally { setDeleteOpen(false); setDeleteTarget(null) }
+      await rbacService.deleteUser(Number(deleteTarget.id))
+      success('用户已删除', '其个人资源保留为孤儿资源，未级联删除')
+      void load()
+    } catch (err) {
+      error('删除失败', resolveErrorMessage(err))
+    } finally {
+      setDeleteTarget(null)
+    }
   }
 
-  const activeCount = users.filter(u => u.isActive).length
+  const stats = useMemo(() => {
+    const active = users.filter((item) => item.is_active).length
+    const noRole = users.filter((item) => (item.roles ?? []).length === 0).length
+    return { active, disabled: users.length - active, noRole }
+  }, [users])
 
   return (
     <div className="p-6 space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold">用户管理</h1>
-          <p className="text-muted-foreground mt-1">管理系统用户账号</p>
+          <h1 className="text-3xl font-bold tracking-tight">用户管理</h1>
+          <p className="mt-1 text-muted-foreground">管理账号状态、角色分配与密码重置</p>
         </div>
-        <Button onClick={() => setCreateOpen(true)}>
-          <Plus className="h-4 w-4 mr-2" />添加用户
-        </Button>
+        <Can permission="user:create">
+          <Button onClick={() => setCreateOpen(true)}>
+            <Plus className="mr-2 h-4 w-4" />添加用户
+          </Button>
+        </Can>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-3">
-        <Card>
-          <CardHeader className="pb-2"><CardTitle className="text-sm font-medium">总用户数</CardTitle></CardHeader>
-          <CardContent><div className="text-2xl font-bold">{total}</div></CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2"><CardTitle className="text-sm font-medium">活跃用户</CardTitle></CardHeader>
-          <CardContent><div className="text-2xl font-bold text-green-600">{activeCount}</div></CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2"><CardTitle className="text-sm font-medium">停用用户</CardTitle></CardHeader>
-          <CardContent><div className="text-2xl font-bold text-muted-foreground">{users.length - activeCount}</div></CardContent>
-        </Card>
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {[
+          { label: '总用户数', value: total, hint: '全部账号' },
+          { label: '当前页启用', value: stats.active, hint: 'is_active = true' },
+          { label: '当前页禁用', value: stats.disabled, hint: '登录即 40101' },
+          { label: '当前页无角色', value: stats.noRole, hint: '仅个人中心' },
+        ].map((item) => (
+          <Card key={item.label} className="border-slate-200/70">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm font-medium">{item.label}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{item.value}</div>
+              <p className="mt-1 text-xs text-muted-foreground">{item.hint}</p>
+            </CardContent>
+          </Card>
+        ))}
       </div>
 
-      <Card>
-        <CardHeader>
-          <div className="relative max-w-sm">
+      <Card className="border-slate-200/70">
+        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 space-y-0">
+          <CardTitle className="text-base">用户列表</CardTitle>
+          <div className="relative w-full max-w-sm">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input placeholder="搜索用户名、邮箱..." value={search}
-              onChange={e => handleSearch(e.target.value)} className="pl-9" />
+            <Input
+              placeholder="搜索用户名、邮箱..."
+              value={search}
+              onChange={(event) => handleSearch(event.target.value)}
+              className="pl-9"
+              aria-label="搜索用户"
+            />
           </div>
         </CardHeader>
         <CardContent>
@@ -225,57 +429,130 @@ export default function SystemUsers() {
                 <TableHead className="w-16">ID</TableHead>
                 <TableHead>用户名</TableHead>
                 <TableHead>邮箱</TableHead>
+                <TableHead>角色</TableHead>
                 <TableHead className="w-24">状态</TableHead>
-                <TableHead className="w-28">操作</TableHead>
+                <TableHead className="w-44 text-right">操作</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {loading ? (
-                <TableRow><TableCell colSpan={5} className="text-center py-8 text-muted-foreground">加载中...</TableCell></TableRow>
+                <TableRow><TableCell colSpan={6} className="py-10 text-center text-muted-foreground">加载中...</TableCell></TableRow>
               ) : users.length === 0 ? (
-                <TableRow><TableCell colSpan={5} className="text-center py-8 text-muted-foreground">暂无数据</TableCell></TableRow>
-              ) : users.map(u => (
-                <TableRow key={u.id}>
-                  <TableCell className="text-muted-foreground text-sm">{u.id}</TableCell>
-                  <TableCell className="font-medium">{u.username}</TableCell>
-                  <TableCell>{u.email}</TableCell>
-                  <TableCell>
-                    <Badge variant={u.isActive ? 'default' : 'secondary'}>
-                      {u.isActive ? '活跃' : '停用'}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex items-center gap-1">
-                      {!USE_MOCK && (
-                        <Button variant="ghost" size="sm" title="分配角色"
-                          onClick={() => { setAssignUserId(u.id as number); setAssignOpen(true) }}>
-                          <ShieldCheck className="h-4 w-4" />
-                        </Button>
+                <TableRow><TableCell colSpan={6} className="py-10 text-center text-muted-foreground">暂无用户</TableCell></TableRow>
+              ) : users.map((row) => {
+                const self = isSameUser(row, currentUser)
+                const roles = row.roles ?? []
+                const superuserBlocked = Boolean(row.is_superuser) && !isSuperuser
+                return (
+                  <TableRow key={row.id}>
+                    <TableCell className="text-sm text-muted-foreground">{row.id}</TableCell>
+                    <TableCell>
+                      <div className="flex items-center gap-2">
+                        <span className="font-medium">{row.username}</span>
+                        {row.is_superuser && <Badge className="bg-slate-900 text-white">超管</Badge>}
+                        {self && <Badge variant="outline">本人</Badge>}
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-sm">{row.email}</TableCell>
+                    <TableCell>
+                      {roles.length === 0 ? (
+                        <Badge variant="secondary">无角色</Badge>
+                      ) : (
+                        <div className="flex flex-wrap gap-1">
+                          {roles.map((role) => (
+                            <Badge key={role.id} variant="outline" title={`${role.code} · ${scopeLabel(role.data_scope)}`}>
+                              {role.name}
+                            </Badge>
+                          ))}
+                        </div>
                       )}
-                      <Button variant="ghost" size="sm" title="删除"
-                        onClick={() => { setDeleteTarget(u); setDeleteOpen(true) }}>
-                        <Trash2 className="h-4 w-4 text-red-500" />
-                      </Button>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))}
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant={row.is_active ? 'default' : 'secondary'}>
+                        {row.is_active ? '启用' : '禁用'}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex items-center justify-end gap-1">
+                        <Can permission="user:update">
+                          <Button
+                            variant="ghost"
+                            size="icon-sm"
+                            title={self ? '不能禁用自己' : (row.is_active ? '禁用' : '启用')}
+                            disabled={self || superuserBlocked}
+                            onClick={() => handleToggleStatus(row)}
+                          >
+                            {row.is_active ? <UserX className="h-4 w-4" /> : <UserCheck className="h-4 w-4" />}
+                          </Button>
+                        </Can>
+                        <Can permission="user:reset-password">
+                          <Button
+                            variant="ghost"
+                            size="icon-sm"
+                            title={superuserBlocked ? '仅超管可重置超管密码' : '重置密码'}
+                            disabled={superuserBlocked}
+                            onClick={() => setResetTarget(row)}
+                          >
+                            <KeyRound className="h-4 w-4" />
+                          </Button>
+                        </Can>
+                        <Can permission="user:assign-role">
+                          <Button
+                            variant="ghost"
+                            size="icon-sm"
+                            title={self && !isSuperuser ? '不能修改自己的角色' : '分配角色'}
+                            disabled={(self && !isSuperuser) || superuserBlocked}
+                            onClick={() => setAssignTarget(row)}
+                          >
+                            <ShieldCheck className="h-4 w-4" />
+                          </Button>
+                        </Can>
+                        <Can permission="user:delete">
+                          <Button
+                            variant="ghost"
+                            size="icon-sm"
+                            title={self ? '不能删除自己' : '删除用户'}
+                            disabled={self || superuserBlocked}
+                            onClick={() => setDeleteTarget(row)}
+                          >
+                            <Trash2 className="h-4 w-4 text-red-500" />
+                          </Button>
+                        </Can>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                )
+              })}
             </TableBody>
           </Table>
           <Pagination page={page} total={total} pageSize={PAGE_SIZE} onChange={setPage} />
         </CardContent>
       </Card>
 
-      <CreateUserDialog open={createOpen} onClose={() => setCreateOpen(false)} onCreated={load} />
-      <AssignRolesDialog open={assignOpen} userId={assignUserId}
-        onClose={() => setAssignOpen(false)} onSaved={load} />
+      <CreateUserDialog
+        open={createOpen}
+        canAssignRole={can('user:assign-role')}
+        onClose={() => setCreateOpen(false)}
+        onCreated={() => void load()}
+      />
+      <AssignRolesDialog
+        open={Boolean(assignTarget)}
+        target={assignTarget}
+        onClose={() => setAssignTarget(null)}
+        onSaved={() => void load()}
+      />
+      <ResetPasswordDialog
+        open={Boolean(resetTarget)}
+        target={resetTarget}
+        onClose={() => setResetTarget(null)}
+      />
 
-      <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
+      <AlertDialog open={Boolean(deleteTarget)} onOpenChange={(open) => !open && setDeleteTarget(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>确认删除</AlertDialogTitle>
+            <AlertDialogTitle>确认删除用户</AlertDialogTitle>
             <AlertDialogDescription>
-              确定要删除用户「{deleteTarget?.username}」吗？此操作无法撤销。
+              确定要删除「{deleteTarget?.username}」吗？删除后其个人资源将保留为孤儿资源，不会被级联删除；此操作无法撤销。
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

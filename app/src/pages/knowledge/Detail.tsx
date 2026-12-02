@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import Can from '@/components/Can';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -15,7 +16,7 @@ import {
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from '@/components/ui/table';
-import { Upload, FileText, Trash2, Eye, RefreshCw, CheckCircle, AlertCircle, Loader2, Save, TestTube } from 'lucide-react';
+import { Upload, FileText, Trash2, Eye, RefreshCw, Loader2, Save, TestTube } from 'lucide-react';
 import { knowledgeService } from '@/services/knowledge';
 import type { KnowledgeBaseRead, DocumentRead, SegmentRead, KnowledgeBaseConfig } from '@/services/knowledge';
 import Pagination from '@/components/Pagination';
@@ -164,14 +165,18 @@ export default function KnowledgeDetail() {
           <p className="text-xs text-muted-foreground">{kb.description}</p>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" size="sm" onClick={() => navigate(`/knowledge/${kbId}/test`)}>
-            <TestTube className="h-4 w-4 mr-1" />检索测试
-          </Button>
-          <input id="doc-upload" type="file" multiple accept=".pdf,.docx,.md,.txt,.html,.csv" onChange={handleUpload} className="hidden" />
-          <Button size="sm" disabled={uploading} onClick={() => document.getElementById('doc-upload')?.click()}>
-            {uploading ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <Upload className="h-4 w-4 mr-1" />}
-            {uploading ? '上传中...' : '上传文档'}
-          </Button>
+          <Can permission="knowledge:retrieval-test">
+            <Button variant="outline" size="sm" onClick={() => navigate(`/knowledge/${kbId}/test`)}>
+              <TestTube className="h-4 w-4 mr-1" />检索测试
+            </Button>
+          </Can>
+          <Can permission="knowledge:upload">
+            <input id="doc-upload" type="file" multiple accept=".pdf,.docx,.md,.txt,.html,.csv" onChange={handleUpload} className="hidden" />
+            <Button size="sm" disabled={uploading} onClick={() => document.getElementById('doc-upload')?.click()}>
+              {uploading ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <Upload className="h-4 w-4 mr-1" />}
+              {uploading ? '上传中...' : '上传文档'}
+            </Button>
+          </Can>
         </div>
       </div>
 
@@ -230,13 +235,17 @@ export default function KnowledgeDetail() {
                               <Eye className="h-4 w-4" />
                             </Button>
                             {doc.status === 'failed' && (
-                              <Button variant="ghost" size="sm" title="重试" onClick={() => handleRetry(doc.id)}>
-                                <RefreshCw className="h-4 w-4" />
-                              </Button>
+                              <Can permission="knowledge:update">
+                                <Button variant="ghost" size="sm" title="重试" onClick={() => handleRetry(doc.id)}>
+                                  <RefreshCw className="h-4 w-4" />
+                                </Button>
+                              </Can>
                             )}
-                            <Button variant="ghost" size="sm" title="删除" onClick={() => { setDocToDelete(doc.id); setDeleteDialogOpen(true); }}>
-                              <Trash2 className="h-4 w-4" />
-                            </Button>
+                            <Can permission="knowledge:delete">
+                              <Button variant="ghost" size="sm" title="删除" onClick={() => { setDocToDelete(doc.id); setDeleteDialogOpen(true); }}>
+                                <Trash2 className="h-4 w-4" />
+                              </Button>
+                            </Can>
                           </div>
                         </TableCell>
                       </TableRow>
@@ -355,10 +364,12 @@ export default function KnowledgeDetail() {
                     </div>
                   </CardContent>
                 </Card>
-                <Button onClick={handleSaveConfig} disabled={configSaving}>
-                  {configSaving ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Save className="h-4 w-4 mr-2" />}
-                  保存配置
-                </Button>
+                <Can permission="knowledge:update">
+                  <Button onClick={handleSaveConfig} disabled={configSaving}>
+                    {configSaving ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Save className="h-4 w-4 mr-2" />}
+                    保存配置
+                  </Button>
+                </Can>
               </div>
             </div>
           </TabsContent>
