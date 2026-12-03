@@ -6,6 +6,8 @@ import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Bot, User, Lock, RefreshCw } from 'lucide-react'
 import { authService } from '@/services/auth'
+import { USE_MOCK } from '@/services/config'
+import { MOCK_ACCOUNTS } from '@/services/mock/auth'
 import { usePermission } from '@/contexts/PermissionContext'
 import { getDefaultLandingPath } from '@/config/access'
 
@@ -187,6 +189,28 @@ export default function Login() {
                 {loading ? '登录中...' : '登录'}
               </Button>
             </form>
+
+            {USE_MOCK && (
+              <div className="mt-5 rounded-xl border border-dashed border-slate-200 bg-slate-50/80 p-3">
+                <p className="text-xs font-medium text-slate-600">Mock 演示账号（点击填入，验证码任意输入）</p>
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {MOCK_ACCOUNTS.map((account) => (
+                    <button
+                      key={account.username}
+                      type="button"
+                      title={account.hint}
+                      onClick={() => { setUsername(account.username); setPassword('123456') }}
+                      className="rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs text-slate-600 transition-colors hover:border-blue-300 hover:text-blue-700"
+                    >
+                      {account.username}
+                    </button>
+                  ))}
+                </div>
+                <p className="mt-2 text-[11px] leading-4 text-slate-400">
+                  不同账号对应不同权限与数据范围，用于验证菜单、路由与按钮权限。
+                </p>
+              </div>
+            )}
           </CardContent>
         </Card>
 

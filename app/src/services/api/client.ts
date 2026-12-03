@@ -2,7 +2,7 @@ import { API_BASE } from '../config'
 
 export const AUTH_UNAUTHORIZED_EVENT = 'auth:unauthorized'
 
-export const AUTH_STORAGE_KEYS = ['access_token', 'user'] as const
+export const AUTH_STORAGE_KEYS = ['access_token', 'user', 'mock_current_user'] as const
 
 export function clearAuthStorage() {
   AUTH_STORAGE_KEYS.forEach((key) => localStorage.removeItem(key))
@@ -106,7 +106,7 @@ class ApiClient {
     return (json && json.data !== undefined ? json.data : json) as T
   }
 
-  async get<T>(path: string, options?: { params?: Record<string, unknown> }): Promise<T> {
+  async get<T>(path: string, options?: { params?: Record<string, unknown>; responseType?: 'json' | 'blob' }): Promise<T> {
     const url = new URL(`${this.baseUrl}${path}`)
     if (options?.params) {
       Object.entries(options.params).forEach(([key, value]) => {
@@ -116,6 +116,10 @@ class ApiClient {
       })
     }
     const res = await fetch(url.toString(), { headers: this.getHeaders() })
+    if (options?.responseType === 'blob') {
+      if (!res.ok) await this.handleResponse<never>(res)
+      return (await res.blob()) as T
+    }
     return this.handleResponse<T>(res)
   }
 

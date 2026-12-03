@@ -1,8 +1,8 @@
 import { apiClient } from './client';
-import type { Conversation, ConversationTurn, TraceStep, PaginatedResponse } from '../types/common';
+import type { Conversation, ConversationTurn, TraceStep, ConversationPage } from '../types/conversation';
 
 export const apiConversationService = {
-  async getConversations(params?: any): Promise<PaginatedResponse<Conversation>> {
+  async getConversations(params?: any): Promise<ConversationPage> {
     return apiClient.get('/conversations', { params });
   },
 

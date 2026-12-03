@@ -3,48 +3,61 @@ export interface Conversation {
   agentId: string
   agentName: string
   userId: string
-  status: 'active' | 'completed' | 'error'
+  userName: string
+  status: 'active' | 'completed' | 'failed'
   turnCount: number
-  totalTokens: number
-  totalCost: number
-  totalDuration: number
-  satisfaction?: 'positive' | 'negative' | null
+  tokenUsage: number
+  cost: number
+  duration: number
+  satisfaction?: number
   startedAt: string
   endedAt?: string
-}
-
-export interface ConversationDetail extends Conversation {
-  turns: ConversationTurn[]
-  annotation?: ConversationAnnotation
+  errorMessage?: string
+  tags?: string[]
 }
 
 export interface ConversationTurn {
   id: string
+  conversationId: string
   role: 'user' | 'assistant'
   content: string
   timestamp: string
-  trace?: TurnTrace
+  tokenCount: number
+  toolCalls?: unknown[]
 }
 
-export interface TurnTrace {
-  steps: TraceStep[]
-  inputTokens: number
-  outputTokens: number
-  totalDuration: number
-  model: string
+export interface TokenUsage {
+  prompt: number
+  completion: number
+  total: number
+}
+
+export interface TraceStepMetadata {
+  knowledgeBaseId?: string
+  topK?: number
+  toolId?: string
+  toolName?: string
+  [key: string]: unknown
 }
 
 export interface TraceStep {
-  type: 'receive' | 'retrieval' | 'tool_call' | 'prompt_build' | 'llm_call' | 'response'
+  id: string
+  turnId: string
+  type: 'llm' | 'tool' | 'retrieval' | 'prompt_build'
   name: string
+  input?: unknown
+  output?: unknown
+  startTime: string
+  endTime: string
   duration: number
-  detail: Record<string, unknown>
+  tokenUsage?: TokenUsage
+  status: 'success' | 'failed'
+  metadata?: TraceStepMetadata
 }
 
-export interface ConversationAnnotation {
-  rating: number
-  tags: string[]
-  notes: string
-  annotatedBy: string
-  annotatedAt: string
+export interface ConversationPage {
+  data: Conversation[]
+  total: number
+  page: number
+  pageSize: number
 }

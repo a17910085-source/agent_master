@@ -32,12 +32,15 @@ npm run dev
 ## Mock/API 切换
 
 ```bash
-# Mock模式（默认）
+# 连接后端（默认，需先启动 FastAPI）
 npm run dev
 
-# 连接后端
-VITE_USE_MOCK=false VITE_API_BASE=http://localhost:8080/api npm run dev
+# Mock 模式（本地模拟数据，无需后端）
+npm run dev:mock
+# Windows 也可直接双击 start.bat
 ```
+
+Mock 模式登录：任意非空用户名/密码 + 任意 4 位验证码；推荐使用 admin / operator / viewer / norole（密码 `123456`）验证不同权限。
 
 ## 设计文档
 

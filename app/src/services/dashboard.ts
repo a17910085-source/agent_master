@@ -1,3 +1,5 @@
+import { USE_MOCK } from './config'
+import { mockDashboardService } from './mock/dashboard'
 import { agentService } from './agent'
 import { modelService } from './model'
 import { knowledgeService } from './knowledge'
@@ -18,7 +20,7 @@ async function safe<T>(promise: Promise<T>, fallback: T): Promise<T> {
  * 工作台数据来自现有业务接口的实时统计。
  * 对话/费用等 P1 指标后端尚未实现，返回 0/空列表，不伪造数据。
  */
-export const dashboardService = {
+const apiDashboardService = {
   async getDashboardStats(): Promise<DashboardStats> {
     const [agents, models, knowledgeBases, tools] = await Promise.all([
       safe(agentService.getAgents({ page: 1, page_size: 100 }), { ...EMPTY_PAGE, items: [] as never[] }),
@@ -88,3 +90,5 @@ export const dashboardService = {
     })
   },
 }
+
+export const dashboardService = USE_MOCK ? mockDashboardService : apiDashboardService

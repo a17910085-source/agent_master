@@ -1,7 +1,8 @@
+import { USE_MOCK } from './config'
+import { mockSystemService } from './mock/system'
 import { apiSystemService } from './api/system'
 
-/** 系统管理统一入口：全部走真实 FastAPI 后端。 */
-export const systemService = apiSystemService
+export const systemService = USE_MOCK ? mockSystemService : apiSystemService
 
 export type {
   BackendUser,
