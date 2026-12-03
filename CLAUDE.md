@@ -14,7 +14,7 @@
 - `middlewares/` (LoggingMiddleware)、`utils/` (jwt_utils、password_utils)、`main.py` (应用工厂：lifespan、CORS、路由注册、异常处理器)
 
 **前端 (React 19 + TypeScript + Vite)** 位于 `app/`：
-- `src/pages/` 模块页面、`src/services/` API 层 (`VITE_USE_MOCK` 切换 mock/真实)、`src/components/ui/` shadcn/Radix 组件、`src/layouts/` DashboardLayout；路径别名 `@/*` → `./src/*`
+- `src/pages/` 模块页面、`src/services/` 真实 API 层（FastAPI，Mock 已移除）、`src/components/ui/` shadcn/Radix 组件、`src/layouts/` DashboardLayout；路径别名 `@/*` → `./src/*`
 
 **引导脚本** (根目录)：`start.bat` 一键启动、`bootstrap_db.py` 建库/迁移/损坏时备份重建、`init_data.py` 演示数据 (幂等)。演示账号 `admin` / `123456`。`start.bat` 必须保持 **GBK 编码 + CRLF 换行**，否则 CMD 解析错乱。
 
@@ -27,6 +27,8 @@
 | 前端开发服务器 | `cd app && npm run dev`（本机执行策略禁 npm.ps1 时用 `npm.cmd run dev`） |
 | 前端构建 | `cd app && npm run build` |
 | 前端代码检查 | `cd app && npm run lint` |
+| 前端单元/组件测试 | `cd app && npm test` |
+| 前后端真实联调 | 启动后端与前端后 `cd app && npm run test:e2e:smoke` |
 | 运行后端测试 | `pytest` |
 | 运行 RBAC 测试 | `pytest test/rbac -q` |
 | 运行单个测试 | `pytest test/test_jwt.py::test_encode_jwt` |
@@ -57,7 +59,7 @@
 ### 环境与配置
 
 - 复制 `.env.example` → `.env`；设置经 `BaseSettings` 加载，`core/config.py:get_settings()` 为 `lru_cache` 单例
-- 前端：`app/.env.local` 当前设 `VITE_API_BASE=http://localhost:8080/api/v1`、`VITE_USE_MOCK=false`（代码默认值为 `/api`，且 USE_MOCK 仅在显式为 `'false'` 时关闭）
+- 前端：`app/.env.local` 设置 `VITE_API_BASE=http://localhost:8080/api/v1`；前端只走真实后端，Mock 运行时已移除
 
 ### 关键模式
 

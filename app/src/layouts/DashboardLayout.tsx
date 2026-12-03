@@ -26,7 +26,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { useMemo, useState } from 'react'
-import { MAIN_MENU, SYSTEM_MENU } from '@/config/access'
+import { isModuleAvailable, MAIN_MENU, SYSTEM_MENU } from '@/config/access'
 import { usePermission } from '@/contexts/PermissionContext'
 import { authService } from '@/services/auth'
 
@@ -54,8 +54,14 @@ export default function DashboardLayout() {
   const isSystemPath = location.pathname.startsWith('/system')
   const [systemMenuOpen, setSystemMenuOpen] = useState(isSystemPath)
 
-  const visibleMain = useMemo(() => MAIN_MENU.filter((item) => can(item.permission)), [can])
-  const visibleSystem = useMemo(() => SYSTEM_MENU.filter((item) => can(item.permission)), [can])
+  const visibleMain = useMemo(
+    () => MAIN_MENU.filter((item) => isModuleAvailable(item.path) && can(item.permission)),
+    [can],
+  )
+  const visibleSystem = useMemo(
+    () => SYSTEM_MENU.filter((item) => isModuleAvailable(item.path) && can(item.permission)),
+    [can],
+  )
 
   // 生成面包屑
   const breadcrumbs = useMemo(() => {

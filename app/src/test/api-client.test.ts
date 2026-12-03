@@ -60,7 +60,7 @@ describe('ApiClient 错误语义', () => {
 
   it('401 清除本地 token 并广播 unauthorized 事件，不返回 FastAPI detail 文案', async () => {
     tokenStorage.set('expired-token')
-    localStorage.setItem('mock_current_user', '{}')
+    localStorage.setItem('user', '{}')
     const listener = vi.fn()
     window.addEventListener(AUTH_UNAUTHORIZED_EVENT, listener)
     mockFetch(jsonResponse({ code: 40100, message: '登录已失效', data: null }, 401))
@@ -68,7 +68,7 @@ describe('ApiClient 错误语义', () => {
     const error = await apiClient.get('/users/me').catch((err: unknown) => err)
     expect(error).toMatchObject({ httpStatus: 401, code: 40100 })
     expect(tokenStorage.get()).toBeNull()
-    expect(localStorage.getItem('mock_current_user')).toBeNull()
+    expect(localStorage.getItem('user')).toBeNull()
     expect(listener).toHaveBeenCalledTimes(1)
     window.removeEventListener(AUTH_UNAUTHORIZED_EVENT, listener)
   })

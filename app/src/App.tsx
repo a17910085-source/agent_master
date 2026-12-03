@@ -11,14 +11,13 @@ import Login from './pages/Login'
 import Profile from './pages/Profile'
 import Settings from './pages/Settings'
 import Forbidden from './pages/errors/Forbidden'
+import ComingSoon from './pages/ComingSoon'
 import { AgentList, AgentCreate, AgentDetail, AgentTest, AgentVersions, AgentMonitor } from './pages/agent'
 import { ModelList, ModelProviders, ModelCreate, ModelTest } from './pages/model'
 import { PromptList, PromptCreate, PromptVersions } from './pages/prompt'
 import { KnowledgeList, KnowledgeCreate, KnowledgeDetail, KnowledgeDocuments, KnowledgeSegments, KnowledgeTest } from './pages/knowledge'
 import { ToolList, ToolCreate, ToolDetail } from './pages/tool'
-import { ConversationList, ConversationDetail } from './pages/conversation'
-import { AnalyticsUsage, AnalyticsCosts, AnalyticsEvaluation } from './pages/analytics'
-import { SystemUsers, SystemRoles, SystemPermissions, SystemApiKeys, SystemAudit, SystemAlerts, SystemSettings } from './pages/system'
+import { SystemUsers, SystemRoles, SystemPermissions } from './pages/system'
 
 function guarded(path: string, element: ReactElement) {
   return <RequirePermission permission={ROUTE_PERMISSIONS[path]}>{element}</RequirePermission>
@@ -78,23 +77,23 @@ function App() {
               <Route path="tools/:id" element={guarded('/tools/:id', <ToolDetail />)} />
               <Route path="tools/:id/edit" element={guarded('/tools/:id/edit', <ToolCreate />)} />
 
-              {/* Conversation Routes */}
-              <Route path="conversations" element={guarded('/conversations', <ConversationList />)} />
-              <Route path="conversations/:id" element={guarded('/conversations/:id', <ConversationDetail />)} />
+              {/* Conversation Routes（P1 占位） */}
+              <Route path="conversations" element={guarded('/conversations', <ComingSoon title="对话日志" />)} />
+              <Route path="conversations/:id" element={guarded('/conversations/:id', <ComingSoon title="对话详情" />)} />
 
-              {/* Analytics Routes */}
-              <Route path="analytics" element={guarded('/analytics', <AnalyticsUsage />)} />
-              <Route path="analytics/costs" element={guarded('/analytics/costs', <AnalyticsCosts />)} />
-              <Route path="analytics/evaluation" element={guarded('/analytics/evaluation', <AnalyticsEvaluation />)} />
+              {/* Analytics Routes（P1 占位） */}
+              <Route path="analytics" element={guarded('/analytics', <ComingSoon title="数据统计" />)} />
+              <Route path="analytics/costs" element={guarded('/analytics/costs', <ComingSoon title="费用分析" />)} />
+              <Route path="analytics/evaluation" element={guarded('/analytics/evaluation', <ComingSoon title="效果评估" />)} />
 
               {/* System Routes */}
               <Route path="system/users" element={guarded('/system/users', <SystemUsers />)} />
               <Route path="system/roles" element={guarded('/system/roles', <SystemRoles />)} />
               <Route path="system/permissions" element={guarded('/system/permissions', <SystemPermissions />)} />
-              <Route path="system/api-keys" element={guarded('/system/api-keys', <SystemApiKeys />)} />
-              <Route path="system/audit" element={guarded('/system/audit', <SystemAudit />)} />
-              <Route path="system/alerts" element={guarded('/system/alerts', <SystemAlerts />)} />
-              <Route path="system/settings" element={guarded('/system/settings', <SystemSettings />)} />
+              <Route path="system/api-keys" element={guarded('/system/api-keys', <ComingSoon title="API密钥" />)} />
+              <Route path="system/audit" element={guarded('/system/audit', <ComingSoon title="审计日志" />)} />
+              <Route path="system/alerts" element={guarded('/system/alerts', <ComingSoon title="告警规则" />)} />
+              <Route path="system/settings" element={guarded('/system/settings', <ComingSoon title="系统配置" />)} />
               <Route path="*" element={<div className="p-6 text-center text-muted-foreground">页面开发中...</div>} />
             </Route>
           </Routes>

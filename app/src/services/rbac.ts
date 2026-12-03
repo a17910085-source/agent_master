@@ -1,12 +1,7 @@
-import { USE_MOCK } from './config'
 import { apiSystemService } from './api/system'
-import { mockRbacService } from './mock/rbac'
 
-/**
- * RBAC 页面统一入口：Mock 与真实后端返回同一形状，
- * 页面只依赖这里，不感知运行模式。
- */
-export const rbacService = USE_MOCK ? mockRbacService : apiSystemService
+/** RBAC 页面统一入口：全部走真实 FastAPI 后端。 */
+export const rbacService = apiSystemService
 
 export type {
   BackendUser,

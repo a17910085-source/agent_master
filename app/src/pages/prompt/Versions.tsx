@@ -37,7 +37,7 @@ export default function PromptVersions() {
     if (!confirm(`确认回滚到版本 ${version}？`)) return;
     try {
       setRolling(versionId);
-      await promptService.rollbackPrompt(Number(id), version);
+      await promptService.rollbackPrompt(Number(id), versionId);
       await loadVersions();
     } catch (error) {
       console.error('回滚失败:', error);

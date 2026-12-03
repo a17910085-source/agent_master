@@ -36,7 +36,21 @@ export const SYSTEM_MENU: SystemMenuConfig[] = [
   { path: '/system/settings', label: '系统配置', permission: 'system:settings' },
 ]
 
-/** 路由模板 → 所需权限；`null` 表示仅需登录。 */
+/** 后端尚未实现的 P1 模块：菜单隐藏，直达路由显示占位页。 */
+export const UNAVAILABLE_MODULES = new Set<string>([
+  '/conversations',
+  '/analytics',
+  '/system/api-keys',
+  '/system/audit',
+  '/system/alerts',
+  '/system/settings',
+])
+
+export function isModuleAvailable(path: string): boolean {
+  return !UNAVAILABLE_MODULES.has(path)
+}
+
+
 export const ROUTE_PERMISSIONS: Record<string, PermissionRequirement> = {
   '/': 'dashboard:view',
   '/profile': null,
@@ -90,8 +104,7 @@ export const ROUTE_PERMISSIONS: Record<string, PermissionRequirement> = {
   '/system/settings': 'system:settings',
 }
 
-export function routeTemplateMatches(template: string, pathname: string): boolean {
-  if (template === pathname) return true
+export function routeTemplateMatches(template: string, pathname: string): boolean {  if (template === pathname) return true
   const templateParts = template.split('/').filter(Boolean)
   const pathParts = pathname.split('/').filter(Boolean)
   if (templateParts.length !== pathParts.length) return false
@@ -124,6 +137,7 @@ export interface PermissionSnapshot {
 export function getDefaultLandingPath(user: PermissionSnapshot | null | undefined): string {
   if (!user) return '/profile'
   for (const menu of [...MAIN_MENU, ...SYSTEM_MENU]) {
+    if (!isModuleAvailable(menu.path)) continue
     if (canAccess(user.is_superuser, user.permissions, menu.permission)) return menu.path
   }
   return '/profile'
@@ -133,5 +147,7 @@ export function canSeeAnySystemMenu(
   isSuperuser: boolean,
   permissions: readonly string[],
 ): boolean {
-  return SYSTEM_MENU.some((item) => canAccess(isSuperuser, permissions, item.permission))
+  return SYSTEM_MENU.some(
+    (item) => isModuleAvailable(item.path) && canAccess(isSuperuser, permissions, item.permission),
+  )
 }

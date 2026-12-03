@@ -58,7 +58,7 @@ describe('DashboardLayout 动态菜单', () => {
     expect(screen.queryByText('admin@example.com')).not.toBeInTheDocument()
   })
 
-  it('超管显示全部菜单与超级管理员身份', () => {
+  it('超管显示全部已实现菜单与超级管理员身份', () => {
     renderLayout(makeUser({
       username: 'admin',
       is_superuser: true,
@@ -66,8 +66,18 @@ describe('DashboardLayout 动态菜单', () => {
       data_scope: 'all',
     }))
     expect(screen.getByText('Agent管理')).toBeInTheDocument()
-    expect(screen.getByText('数据统计')).toBeInTheDocument()
+    expect(screen.queryByText('数据统计')).not.toBeInTheDocument()
+    expect(screen.queryByText('对话日志')).not.toBeInTheDocument()
     expect(screen.getByText('系统管理')).toBeInTheDocument()
     expect(screen.getByText('超级管理员')).toBeInTheDocument()
+  })
+
+  it('P1 未实现模块即使有权限也不展示', () => {
+    renderLayout(makeUser({
+      permissions: ['conversation:list', 'analytics:usage', 'system:audit'],
+    }))
+    expect(screen.queryByText('对话日志')).not.toBeInTheDocument()
+    expect(screen.queryByText('数据统计')).not.toBeInTheDocument()
+    expect(screen.queryByText('审计日志')).not.toBeInTheDocument()
   })
 })
